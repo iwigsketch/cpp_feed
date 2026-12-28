@@ -30,6 +30,7 @@ function progressMerge(d) {
   ["log", "feedN"].forEach(function (n) { var b = obj(d[n]); Object.keys(b).forEach(function (k) { S[n][k] = Math.max(num(S[n][k]), num(b[k])); }); });
   if (d.course) { if (!S.course) S.course = {}; Object.keys(obj(d.course)).forEach(function (k) { if (d.course[k]) S.course[k] = true; }); }
   if (Array.isArray(d.notes)) { S.notes = S.notes || []; d.notes.forEach(function (x) { if (x && typeof x.t === "string" && !S.notes.some(function (y) { return y.t === x.t; })) S.notes.push({ d: String(x.d).slice(0, 10), t: x.t.slice(0, 300) }); }); }
+  (Array.isArray(d.follow) ? d.follow : []).slice().reverse().forEach(function (w) { if (whoOk(w) && !(S.hide && S.hide[whoKey(w)])) follow(w); });
   var R = reelInit(), r = obj(d.reel);
   ["saved", "done"].forEach(function (n) { Object.keys(obj(r[n])).forEach(function (k) { R[n][k] = 1; }); });
   Object.keys(obj(r.seen)).forEach(function (k) { R.seen[k] = Math.max(num(R.seen[k]), num(r.seen[k])); });

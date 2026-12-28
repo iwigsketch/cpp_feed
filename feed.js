@@ -143,7 +143,7 @@ function cardSheet(r, c, v) {
     if (r.mine) sh.appendChild(btn("Remove from my feed", "frow", function () { var R = reelInit(); R.mine = R.mine.filter(function (x) { return x.id !== r.id; }); delete R.saved[r.id]; save(); openReels(reelsCat); }));
   });
 }
-function addSheet() { openSheet("Add videos", clipAddForm); }
+function addSheet() { openSheet("Add videos or profiles", clipAddForm); }
 
 function reelQuiz(c, main, r) {
   var R = reelInit(), box = el("div", "opts"), fb = el("div"), btns = [];

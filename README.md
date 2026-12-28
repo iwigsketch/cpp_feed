@@ -5,6 +5,7 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 - `index.html`: the game, and the text cards of the feed (`REELS`)
 - `feed.css`: how the feed looks (topic colours are at the top)
 - `profiles.js`: several people on one device, each with their own progress. Names stay in the browser
+- `creators.js`: Instagram, TikTok and YouTube profiles to follow. Add one for everyone in `CREATORS` at the top
 - `trail.js`: the Levels trail, the weekly curve and the bubbles that show progress
 - `theme.css`: the look, loaded last. `sky-day.jpg`, `sky-night.jpg` and `bloom.webp` are its pictures, rendered for this app
 - `glass.js`: bends the video at the edges of the feed menu (Chrome and Android only)

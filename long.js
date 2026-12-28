@@ -22,7 +22,7 @@ function longRow(v) {
 function longEvery() { var have = {}, out = []; SERIES.forEach(function (s) { out = out.concat(s.videos); }); return out.concat(LONG).filter(function (v) { if (have[v.v]) return false; have[v.v] = 1; return true; }); }
 function longScreen() {
   longNow = null; clear(); topbar("", home, "← Home"); tabs("long");
-  app.appendChild(el("h1", null, "Long videos"));
+  app.appendChild(el("h1", null, "Videos")); app.appendChild(videoSeg("Long videos"));
   var mine = longMine(), every = longEvery(), going = every.filter(function (v) { var m = mine[v.v]; return m && m.t > 20 && !m.done; });
   if (going.length) {
     var g = el("div", "card"); g.appendChild(el("h2", null, "Continue watching")); going.slice(0, 3).forEach(function (v) { g.appendChild(longRow(v)); }); app.appendChild(g);

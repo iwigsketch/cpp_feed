@@ -72,7 +72,8 @@ REEL_CATS.splice(REEL_CATS.length - 1, 0, ["py", "Python"], ["algo", "Algorithms
 
 var LONG = [], SERIES = [];
 /* library.json: new Shorts, and longer videos for long.js, from the channels in channels.json, collected every morning by tools/refill.py. */
-function libraryAdd(lib) {
+var LIBIDS = {};
+function libraryAdd(lib) { LIBIDS = lib.ids || {};
   var gone = {}, have = {}, R = reelInit();
   (lib.blocked || []).forEach(function (id) { if (!R.saved[id]) gone[id] = 1; });
   for (var i = REELS.length - 1; i >= 0; i--) if (gone[REELS[i].id]) REELS.splice(i, 1);
@@ -255,8 +256,10 @@ function clipAddForm(c) {
   }
   c.appendChild(link);
   c.appendChild(btn("Add to my feed", "btn", function () {
-    var found = (link.value.match(/https?:\/\/[^\s"'<>]+/g) || []).map(clipParse).filter(Boolean);
-    if (!found.length) { msg.textContent = "That does not look like a YouTube, TikTok or Instagram video link."; link.focus(); return; }
+    var urls = link.value.match(/https?:\/\/[^\s"'<>]+/g) || [], people = urls.map(whoParse).filter(Boolean), found = urls.map(clipParse).filter(Boolean);
+    people.forEach(follow);
+    if (people.length && !found.length) { closeReels(); creatorsScreen(); return; }
+    if (!found.length) { msg.textContent = "That is not a YouTube, TikTok or Instagram link."; link.focus(); return; }
     msg.textContent = "Adding...";
     Promise.all(found.map(full)).then(function (urls) {
       var R = reelInit(); myClips();
