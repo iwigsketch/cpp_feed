@@ -14,7 +14,7 @@ NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/sche
 TOPICS = [  # first match wins, otherwise the channel's own topic
     ("cpp", r"c\+\+|\bcpp\b"),
     ("ai", r"\b(ai|a\.i\.|llms?|gpt|chatgpt|claude|gemini|openai|agents?|agentic|rag|neural|transformers?|machine learning|prompts?|mcp|embeddings?|cursor|codex)\b"),
-    ("sec", r"\b(hack\w*|security|phishing|passwords?|passkeys?|vpn|malware|encrypt\w*|firewall|cyber\w*|jwt|oauth|xss|csrf)\b"),
+    ("sec", r"\b(hack\w*|security|secure|network\w*|cisco|ccna|deepfake\w*|hashing|phishing|passwords?|passkeys?|vpn|malware|encrypt\w*|firewall|cyber\w*|jwt|oauth|xss|csrf)\b"),
     ("api", r"\b(apis?|graphql|grpc|https?|webhooks?|websockets?)\b"),
 ]
 SKIP = re.compile(r"\b(giveaway|merch|sponsor(ed)?|discount|black friday)\b", re.I)
@@ -36,7 +36,16 @@ def channel_id(handle):
 
 def shorts(cid):
     # UUSH + the id without "UC" is the channel's Shorts-only list
-    root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH" + cid[2:]))
+    for tries in (2, 1, 0):  # YouTube sometimes answers 404 or 500 for a moment
+        try:
+            root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH" + cid[2:]))
+            break
+        except urllib.error.HTTPError as e:
+            if not tries:
+                if e.code == 404:
+                    raise ValueError("this channel has no Shorts list right now")
+                raise
+            time.sleep(4)
     for e in root.findall("a:entry", NS):
         yield e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS), e.findtext("a:published", "", NS)[:10], e.findtext("a:author/a:name", "", NS)
 
@@ -67,6 +76,9 @@ def main():
     old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"ids": {}, "blocked": [], "videos": []}
     ids, videos = old["ids"], {v["v"]: v for v in old["videos"]}
     channels, failed = json.loads((ROOT / "channels.json").read_text("utf-8")), 0
+    # Follow changes in channels.json: a removed channel takes its videos along, a new topic applies to old videos too
+    home = {c["handle"].lstrip("@"): c.get("topic", "code") for c in channels}
+    videos = {k: dict(v, c=topic(v["t"], home[v["h"]])) for k, v in videos.items() if v.get("h") in home}
     for ch in channels:
         h, new = ch["handle"].lstrip("@"), 0
         try:
@@ -74,7 +86,7 @@ def main():
             found = list(shorts(ids[h]))
         except Exception as e:
             failed += 1
-            print("FAILED  @%s: %s" % (h, e))
+            print("skipped @%s: %s" % (h, e))
             continue
         for vid, title, day, name in found:
             if not re.fullmatch(r"[\w-]{11}", vid) or vid in videos or SKIP.search(title):
@@ -83,7 +95,7 @@ def main():
             if ok is False:
                 print("  not playable elsewhere:", vid, title)
                 continue
-            videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "d": day}
+            videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day}
             new += 1
         print("ok      @%s (%s): %d in feed, %d new" % (h, found[0][3] if found else "?", len(found), new))
     keep = {c["handle"].lstrip("@") for c in channels}
