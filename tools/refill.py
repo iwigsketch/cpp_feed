@@ -83,13 +83,14 @@ def shorten(t, most=90):
 
 def clean(title):
     t = re.sub(r"(^|\s)#[\w+]+", " ", title)
+    t = re.sub(r"^C\+\+ Weekly - Ep\.? \d+ - ", "", t)
     t = re.sub(r"\s*\[[^\]]*\b(Lesson|Ep\.?|Episode) \d+\]\s*$", "", t)  # "Rule of Three [C++ Shorts Lesson 40]"
     full = re.sub(r"\s+", " ", t).strip(" -|") or re.sub(r"[#\s]+", " ", title).strip()
     return shorten(full)
 
 
 def topic(title, default, lang="en"):
-    if default in ("cpp", "gfx", "news", "sci"):  # these channels stick to one subject
+    if default not in ("code", "math", "api"):  # these channels stick to one subject
         return default
     if lang == "fr":  # "j'ai" is not about AI
         title = re.sub(r"\bai\b", "", title)
@@ -129,7 +130,7 @@ def main():
                 continue
             videos, new = lib[kind], 0
             try:
-                ids[h] = ids.get(h) or channel_id(h)
+                ids[h] = ch.get("id") or ids.get(h) or channel_id(h)
                 own = isinstance(ch[kind], str)  # a playlist id instead of true: take that whole playlist
                 found = whole_list(ch[kind], ch.get("name", h)) if own else feed(LISTS[kind] + ids[h][2:])
             except Exception as e:
@@ -152,7 +153,7 @@ def main():
                     continue
                 if own:
                     print("  added", vid, title)
-                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code"), ch.get("lang", "en")), "by": name or h, "h": h, "d": day, "l": ch.get("lang", "en")}
+                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code"), ch.get("lang", "en")), "by": (name or h).replace(" With Jason Turner", ""), "h": h, "d": day, "l": ch.get("lang", "en")}
                 new += 1
             print("ok      @%s %s (%s): %d in feed, %d new, latest %s" % (h, kind, found[0][3] if found else "?", len(found), new, max([f[2] for f in found], default="none")))
 
@@ -186,6 +187,15 @@ def main():
     if len(blocked) > len(picked) / 2:  # more likely YouTube refusing us than all of them being gone
         print("Too many blocked at once, so the old list stays")
         blocked = old.get("blocked", [])
+
+    # Keep the file small enough for a phone: the newest 40 of each channel (whole playlists stay whole)
+    for kind in lib:
+        count, keep = {}, {}
+        for v in sorted(lib[kind].values(), key=lambda v: (v["d"], v["v"]), reverse=True):
+            count[v["h"]] = count.get(v["h"], 0) + 1
+            if count[v["h"]] <= 40 or isinstance(home[v["h"]].get(kind), str):
+                keep[v["v"]] = v
+        lib[kind] = keep
 
     def rows(kind):
         return ",\n".join(json.dumps(v, ensure_ascii=False) for v in sorted(lib[kind].values(), key=lambda v: (v["d"], v["v"]), reverse=True))

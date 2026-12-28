@@ -67,8 +67,8 @@ var CLIPS = [
 ];
 CLIPS.forEach(function (x) { x.clip = true; REELS.push(x); });
 REEL_CATS.splice(1, 0, ["clip", "Videos"], ["YouTube", "YouTube"], ["TikTok", "TikTok"], ["Instagram", "Instagram"]);
-REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths"; REEL_NAME.gfx = "Graphics"; REEL_NAME.news = "Tech news"; REEL_NAME.sci = "Science";
-REEL_CATS.splice(REEL_CATS.length - 1, 0, ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]);
+REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths"; REEL_NAME.gfx = "Graphics"; REEL_NAME.news = "Tech news"; REEL_NAME.sci = "Science"; REEL_NAME.game = "Game dev"; REEL_NAME.py = "Python"; REEL_NAME.algo = "Algorithms"; REEL_NAME.web = "Web";
+REEL_CATS.splice(REEL_CATS.length - 1, 0, ["py", "Python"], ["algo", "Algorithms"], ["web", "Web"], ["game", "Game dev"], ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]);
 
 var LONG = [], SERIES = [];
 /* library.json: new Shorts, and longer videos for long.js, from the channels in channels.json, collected every morning by tools/refill.py. */
