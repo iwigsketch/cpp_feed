@@ -10,7 +10,7 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 - `videos.js`: the real videos and the player. Copy a line in `CLIPS` to add one.
 - `long.js`: the page with longer videos
 - `progress.js`: moves progress between Safari, the home-screen app and other phones
-- `channels.json`: the YouTube channels. `shorts: true` puts their Shorts in the feed, `long: true` puts their longer videos on the Longer videos page. Topics: `cpp`, `gfx`, `ai`, `api`, `code`, `sec`, `math`, `sci`, `news`. `"lang": "fr"` marks French channels
+- `channels.json`: the YouTube channels. `shorts: true` puts their newest Shorts in the feed (a playlist id instead of `true` takes that whole playlist), `long: true` puts their longer videos on the Longer videos page. Topics: `cpp`, `gfx`, `ai`, `api`, `code`, `sec`, `math`, `sci`, `news`. `"lang": "fr"` marks French channels
 - `library.json`: the videos found so far. Written every morning by `tools/refill.py`, so do not edit it by hand
 
 ## Edit from any browser

@@ -11,7 +11,7 @@
   { "handle": "TheCherno", "topic": "cpp", "shorts": false, "long": true },
   { "handle": "cppweekly", "topic": "cpp", "shorts": false, "long": true },
   { "handle": "CppCon", "topic": "cpp", "shorts": false, "long": true },
-  { "handle": "MikeShah", "topic": "cpp", "shorts": false, "long": true },
+  { "handle": "MikeShah", "name": "Mike Shah", "topic": "cpp", "shorts": "PLvv0ScY6vfd8N2LOn7Sa3IZpJp_kkQo9a", "long": true },
   { "handle": "Acerola_t", "topic": "gfx", "shorts": true, "long": true },
   { "handle": "Micode", "topic": "news", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "Underscore_", "topic": "news", "shorts": true, "long": true, "lang": "fr" },

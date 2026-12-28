@@ -51,6 +51,27 @@ def feed(playlist):
     return [(e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS), e.findtext("a:published", "", NS)[:10], e.findtext("a:author/a:name", "", NS)) for e in root.findall("a:entry", NS)]
 
 
+def whole_list(playlist, name):
+    """Every video of a playlist, up to 100. The feed only knows 15, so this reads the ids from the playlist page.
+    Titles come from YouTube's own answer about each video. Videos that are not Shorts are left out."""
+    page = get("https://www.youtube.com/playlist?list=" + playlist)
+    found = list(dict.fromkeys(re.findall(r"/watch\?v=([\w-]{11})(?:\\u0026|&amp;|&)list=" + re.escape(playlist), page)))
+    if not found:
+        print("  the playlist page gave no videos, using its feed instead")
+        return feed(playlist)
+    return [(v, None, "", name) for v in found]
+
+
+def is_short(vid):
+    """YouTube sends /shorts/ID on to /watch when the video is not a Short."""
+    req = urllib.request.Request("https://www.youtube.com/shorts/" + vid, method="HEAD", headers={"User-Agent": "cpp_feed refill (github.com/iwigsketch/cpp_feed)"})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return "/watch" not in r.geturl()
+    except Exception:
+        return True
+
+
 def shorten(t, most=90):
     """Drop a trailing speaker or conference part, then cut at a whole word."""
     t = re.sub(r"\s+-\s+[^-]{2,60}\s+-\s+(CppCon|C\+\+Now|C\+\+ ?on ?Sea|Meeting C\+\+|ACCU)[^-]*$", "", t, flags=re.I)
@@ -102,17 +123,25 @@ def main():
             videos, new = lib[kind], 0
             try:
                 ids[h] = ids.get(h) or channel_id(h)
-                found = feed(LISTS[kind] + ids[h][2:])
+                own = isinstance(ch[kind], str)  # a playlist id instead of true: take that whole playlist
+                found = whole_list(ch[kind], ch.get("name", h)) if own else feed(LISTS[kind] + ids[h][2:])
             except Exception as e:
                 print("skipped @%s %s: %s" % (h, kind, e))
                 continue
             read += 1
             for vid, title, day, name in found:
-                if not re.fullmatch(r"[\w-]{11}", vid) or vid in videos or SKIP.search(title):
+                if not re.fullmatch(r"[\w-]{11}", vid) or vid in videos or SKIP.search(title or ""):
                     continue
-                if playable(vid)[0] is False:
-                    print("  not playable elsewhere:", vid, title)
+                ok, real = playable(vid)
+                if ok is False or (title is None and not ok):  # no title yet: try again tomorrow
+                    print("  not playable elsewhere:", vid, title or real)
                     continue
+                title = title or real
+                if own and kind == "shorts" and not is_short(vid):
+                    print("  not a Short:", vid, title)
+                    continue
+                if own:
+                    print("  added", vid, title)
                 videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code"), ch.get("lang", "en")), "by": name or h, "h": h, "d": day, "l": ch.get("lang", "en")}
                 new += 1
             print("ok      @%s %s (%s): %d in feed, %d new, latest %s" % (h, kind, found[0][3] if found else "?", len(found), new, max([f[2] for f in found], default="none")))
