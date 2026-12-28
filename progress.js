@@ -71,8 +71,10 @@ function progressScreen() {
 /* A new icon opens with the packed progress in its address. It only ever adds, so an old address does no harm. */
 (async function () {
   if (location.hash.indexOf("#p=") === 0) {
-    var d = await progressRead(location.hash.slice(3));
-    if (d) progressMerge(d);
+    /* The icon keeps this address for ever, so add it once only. Otherwise it would also land in the next person's profile. */
+    var code = location.hash.slice(3), mark = code.length + "." + code.slice(-24), old = null; try { old = localStorage.getItem("cpp-packed"); } catch (e) {}
+    var d = old === mark ? null : await progressRead(code);
+    if (d) { progressMerge(d); try { localStorage.setItem("cpp-packed", mark); } catch (e) {} }
     if (STANDALONE) history.replaceState(null, "", location.pathname);
   }
   if (!document.getElementById("reels")) home();

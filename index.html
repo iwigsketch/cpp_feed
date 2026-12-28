@@ -169,8 +169,8 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=19">
-<link rel="stylesheet" href="theme.css?v=19">
+<link rel="stylesheet" href="feed.css?v=20">
+<link rel="stylesheet" href="theme.css?v=20">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=19"></script>
+<script src="essentials.js?v=20"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -480,12 +480,23 @@ if (window.ESSENTIALS) {
 }
 
 /* ================= State ================= */
-var KEY = "cpp-reading-game-v1";
-var S = { xp: 0, lv: {}, missed: [], days: [], seen: false, q: {}, log: {}, fx: true, feedN: {}, chest: "", tipI: 0 };
-try { var raw = JSON.parse(localStorage.getItem(KEY) || "null"); if (raw && typeof raw === "object") { for (var k in raw) S[k] = raw[k]; } } catch (e) {}
-if (!S.lv) S.lv = {}; if (!S.missed) S.missed = []; if (!S.days) S.days = []; if (typeof S.xp !== "number") S.xp = 0;
-if (!S.q) S.q = {}; if (!S.log) S.log = {}; if (!S.feedN) S.feedN = {}; if (!S.tipI) S.tipI = 0;
-S.missed.forEach(function (id) { if (!S.q[id]) S.q[id] = { b: 1, d: "2000-01-01" }; }); S.missed = [];
+/* Each profile keeps its own progress, only in this browser. The first one, "main", uses the original key, so old progress stays. */
+var BASE = "cpp-reading-game-v1", KEY = BASE, S, PROFILES;
+function keyOf(id) { return id === "main" ? BASE : BASE + ":" + id; }
+function readStored(key) { try { var d = JSON.parse(localStorage.getItem(key) || "null"); return d && typeof d === "object" && !Array.isArray(d) ? d : null; } catch (e) { return null; } }
+function readProfiles() {
+  var d = readStored("cpp-profiles") || {}, list = (Array.isArray(d.list) ? d.list : []).filter(function (p) { return p && /^[a-z0-9]{1,16}$/.test(p.id); }).map(function (p) { return { id: p.id, name: String(p.name || "").slice(0, 16), c: +p.c || 0 }; });
+  if (!list.length) list = [{ id: "main", name: "", c: 0 }];
+  PROFILES = { cur: list.some(function (p) { return p.id === d.cur; }) ? d.cur : list[0].id, list: list };
+}
+function loadState(id) {
+  KEY = keyOf(id); S = { xp: 0, lv: {}, missed: [], days: [], seen: false, q: {}, log: {}, fx: true, feedN: {}, chest: "", tipI: 0 };
+  var raw = readStored(KEY); if (raw) for (var k in raw) S[k] = raw[k];
+  if (!S.lv) S.lv = {}; if (!S.missed) S.missed = []; if (!S.days) S.days = []; if (typeof S.xp !== "number") S.xp = 0;
+  if (!S.q) S.q = {}; if (!S.log) S.log = {}; if (!S.feedN) S.feedN = {}; if (!S.tipI) S.tipI = 0;
+  S.missed.forEach(function (id) { if (!S.q[id]) S.q[id] = { b: 1, d: "2000-01-01" }; }); S.missed = [];
+}
+readProfiles(); loadState(PROFILES.cur);
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
 function gapDays(a, b) { return Math.round((new Date(b + "T00:00:00") - new Date(a + "T00:00:00")) / 86400000); }
@@ -582,7 +593,7 @@ function home() {
   if (!S.seen) { S.seen = true; save(); }
   clear(); if (!window.icon) return;
   tabs("home");
-  var dark = S.theme === "dark", top = el("div", "toprow"), th = btn("", "back", function () { S.theme = dark ? "light" : "dark"; save(); setTheme(); home(); }); th.setAttribute("aria-label", dark ? "Light mode" : "Dark mode"); th.appendChild(icon(dark ? "sun" : "moon"));
+  var top = el("div", "toprow"), th = btn("", "me", function () { profilesScreen(); }), me = PROFILES.list.filter(function (p) { return p.id === PROFILES.cur; })[0]; th.setAttribute("aria-label", "Profiles"); if (window.faceEl) th.appendChild(faceEl(me, 48));
   top.appendChild(el("h1", "hello", "C++ Reading Plan")); top.appendChild(th); app.appendChild(top);
   var all = allLevels(), n = all.filter(isDone).length, seen = Object.keys((S.reel && S.reel.seen) || {}).filter(function (id) { return /^(l-|[yt]\d)/.test(id); }).length;
   function face(name, num, unit, part) {
@@ -612,6 +623,7 @@ function moreScreen() {
   app.appendChild(el("h1", null, "Settings"));
   var t = el("div", "card menu");
   if (window.progressScreen) t.appendChild(menuRow("out", "Move my progress", progressScreen));
+  t.appendChild(menuRow("user", "Profiles", function () { profilesScreen(); }));
   t.appendChild(menuRow("moon", "Dark mode", function () { S.theme = S.theme === "dark" ? "light" : "dark"; save(); setTheme(); moreScreen(); }, S.theme === "dark" ? "On" : "Off"));
   t.appendChild(menuRow("star", "Effects", function () { S.fx = !fxOn(); save(); document.body.className = fxOn() ? "fx" : ""; moreScreen(); }, fxOn() ? "On" : "Off"));
   if (!window.CAN_EMBED) t.appendChild(menuRow("cap", "LinkedIn course", courseScreen));
@@ -1355,11 +1367,12 @@ setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=19"></script>
-<script src="glass.js?v=19"></script>
-<script src="feed.js?v=19"></script>
-<script src="videos.js?v=19"></script>
-<script src="long.js?v=19"></script>
-<script src="progress.js?v=19"></script>
+<script src="trail.js?v=20"></script>
+<script src="glass.js?v=20"></script>
+<script src="feed.js?v=20"></script>
+<script src="videos.js?v=20"></script>
+<script src="long.js?v=20"></script>
+<script src="profiles.js?v=20"></script>
+<script src="progress.js?v=20"></script>
 </body>
 </html>
