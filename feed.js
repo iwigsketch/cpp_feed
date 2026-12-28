@@ -12,6 +12,12 @@ var IC = {
   x: "M5 5l14 14M19 5L5 19",
   more: "M4.5 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0M11.200 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0M17.900 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0",
   film: "M3 6h12v12H3zM15 10.500l6-3.500v10l-6-3.500",
+  back: "M14.500 5.500L8 12l6.500 6.500",
+  gear: "M4 7h9M17 7h3M4 17h3M11 17h9M15 4.700a2.300 2.300 0 1 0 .01 0M9 14.700a2.300 2.300 0 1 0 .01 0",
+  cards: "M8 8h12v12H8zM4 16V4h12",
+  check: "M4 6.500l2 2 3.500-3.500M4 16.500l2 2 3.500-3.500M13 7h7M13 17h7",
+  ear: "M4 15v-2.500a8 8 0 0 1 16 0V15M4 14.500h3.500V20H4zM16.500 14.500H20V20h-3.500z",
+  cap: "M2.500 9.500L12 5l9.500 4.500L12 14zM6.500 11.500V16c2.800 2.700 8.200 2.700 11 0v-4.500",
   list: "M4 6h16M4 12h16M4 18h10",
   redo: "M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500",
   star: "M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z",
@@ -49,15 +55,15 @@ function feedBag(get, mineFirst) {
     last = q[0].id; return q.shift();
   };
 }
-/* Main feed: two videos, then a card. One video is hand-picked (that is where the C++ is), the other comes from your channels.
+/* Main feed: two videos, then a card. One video is hand-picked (that is where the C++ is), the other comes from your channels, and every second one of those is C++.
    Where videos cannot play (inside Claude), one video, one card. */
 function feedStream(cat) {
   var k = 0, n = 0, every = CAN_EMBED ? 3 : 2;
   if (cat !== "all") return feedBag(function () { return reelPool(cat); }, cat === "clip");
   function part(test) { return feedBag(function () { return reelPool("all").filter(test); }); }
   /* Wide videos cannot fill a phone, so they stay in the Videos list. */
-  var picked = part(function (r) { return r.clip && !r.lib && clipParse(r.u).tall; }), channels = part(function (r) { return r.lib; }), rest = part(function (r) { return !r.clip; });
-  return function () { return ++k % every === 0 ? rest() : (++n % 2 === 0 && channels()) || picked(); };
+  var picked = part(function (r) { return r.clip && !r.lib && clipParse(r.u).tall; }), own = part(function (r) { return r.lib && r.c === "cpp"; }), others = part(function (r) { return r.lib && r.c !== "cpp"; }), rest = part(function (r) { return !r.clip; });
+  return function () { return ++k % every === 0 ? rest() : (++n % 2 === 0 && (n % 4 === 0 ? own() || others() : others())) || picked(); };
 }
 /* The thin line above the bottom bar follows the video or animation. */
 function feedBar(card, part) {
@@ -78,7 +84,7 @@ function feedClear(card, site) {
   if (!card) { if (bar) { o.removeChild(bar); o.classList.remove("clear"); } return; }
   if (bar) return;
   var R = reelInit(); if (!R.asked) R.asked = {};
-  bar = el("div", "fclear"); bar.appendChild(el("p", "small", "Cookie question? Answer " + site + " below, then tap Done."));
+  bar = el("div", "fclear"); bar.appendChild(el("p", "small", "Answer " + site + ", then tap Done."));
   var done = btn("Done", "btn", function () { R.asked[site] = 1; save(); feedClear(null); if (card._mark) card._mark(); });
   bar.appendChild(done); o.appendChild(bar); o.classList.add("clear"); done.focus({ preventScroll: true });
 }
@@ -160,14 +166,14 @@ function reelCard(r, i) {
   else if (r.v) main.appendChild(reelPlayer(c, r));
   else {
     main.appendChild(el("h2", "rhook", r.h));
-    if (r.b) main.appendChild(el("p", "rbody", r.b));
+    if (r.b) { var bt = el("span"); bt.textContent = r.b; brief(main, bt.innerHTML, "rbody"); }
     if (r.code) main.appendChild(el("pre", null, r.code));
     if (r.opts) reelQuiz(c, main, r);
   }
   if (media) foot.appendChild(el("h2", null, r.h.replace(/^Watch: (.)/, function (m, a) { return a.toUpperCase(); })));
   if (r.lib) foot.appendChild(el("p", "small", r.n));
   if (c._clear) {
-    var ck = btn("Answer " + v.site + "'s cookie question", "fck", c._clear); ck._set = function () { ck.hidden = !!(R.asked && R.asked[v.site]); }; ck._set(); foot.appendChild(ck);
+    var ck = btn("Cookie question", "fck", c._clear); ck._set = function () { ck.hidden = !!(R.asked && R.asked[v.site]); }; ck._set(); foot.appendChild(ck);
   }
 
   var sv = iconBtn("heart", "", "", function () {
@@ -215,8 +221,8 @@ function openReels(cat) {
 
   if (!endless) {
     var end = el("section", "rcard rend"), em = el("div", "rmain"); end.appendChild(em);
-    em.appendChild(el("h2", "rhook", n ? "That is all your saved cards" : "Nothing here yet"));
-    if (!n) em.appendChild(el("p", "rbody", cat === "saved" ? "Tap the heart on any card and it will wait for you here." : "Paste links to videos you like, and they play here one after the other."));
+    em.appendChild(el("h2", "rhook", n ? "That is all" : "Nothing here yet"));
+    if (!n) em.appendChild(el("p", "rbody", cat === "saved" ? "Tap a heart to save." : "Paste a video link."));
     if (!n && cat !== "saved") em.appendChild(btn("Add videos", "btn", addSheet));
     em.appendChild(btn("Back to the feed", n || cat === "saved" ? "btn" : "btn ghost", function () { openReels("all"); }));
     put(end);

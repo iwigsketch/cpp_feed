@@ -123,7 +123,7 @@ def main():
     ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
     lib = {}
     for kind, key in (("shorts", "videos"), ("long", "long")):
-        lib[kind] = {v["v"]: dict(v, t=shorten(clean(v["t"]), 89), c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+        lib[kind] = {v["v"]: dict(v, by=v["by"].replace(" With Jason Turner", ""), t=shorten(clean(v["t"]), 89), c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
     for h, ch in home.items():
         for kind in LISTS:
             if not ch.get(kind):

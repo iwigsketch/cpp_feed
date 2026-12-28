@@ -39,15 +39,15 @@ function progressMerge(d) {
   save();
 }
 function progressScreen() {
-  clear(); topbar("");
+  clear(); topbar("", moreScreen);
   app.appendChild(el("h1", null, "Move my progress"));
   if (CAN_EMBED && !STANDALONE) {
     var a = el("div", "card"), am = el("p", "small");
     a.appendChild(el("h2", null, "Put the app on your home screen"));
-    a.appendChild(el("p", null, "1. Delete the old icon, if you have one."));
-    a.appendChild(el("p", null, "2. Tap this button. It packs your progress into the page address."));
-    a.appendChild(btn("Pack my progress", "btn", async function () { history.replaceState(null, "", location.pathname + "#p=" + await progressCode()); am.textContent = "Packed. Now do step 3 without leaving this page."; }));
-    a.appendChild(el("p", null, "3. In Safari, tap Share, then Add to Home Screen. Open the app from the new icon."));
+    a.appendChild(el("p", null, "1. Delete the old icon."));
+    a.appendChild(el("p", null, "2. Tap Pack."));
+    a.appendChild(btn("Pack", "btn", async function () { history.replaceState(null, "", location.pathname + "#p=" + await progressCode()); am.textContent = "Packed. Now do step 3 without leaving this page."; }));
+    a.appendChild(el("p", null, "3. In Safari: Share, then Add to Home Screen."));
     am.setAttribute("aria-live", "polite"); a.appendChild(am); app.appendChild(a);
   }
   var c = el("div", "card"), cm = el("p", "small"), out = el("textarea"); out.readOnly = true; out.hidden = true; out.id = "progout"; out.setAttribute("aria-label", "Your progress code");

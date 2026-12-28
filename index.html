@@ -13,7 +13,7 @@
   --accent: #774936; --accent-ink: #fdf3ef; --good: #2f6b34; --good-bg: #e2edd8;
   --bad: #a8201a; --bad-bg: #f9d9d3; --star: #91502a; --code-bg: #efcdbf;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --font-display: var(--font-body);
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -34,7 +34,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f
 /* On the home screen the page also runs behind the clock and battery: keep that strip dark so they stay readable. */
 body::before { content: ""; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #3c0000; }
 main { max-width: 600px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; }
-h1 { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h1 { font-family: var(--font-display); font-weight: 650; letter-spacing: -.02em; font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.15rem; margin: 0; line-height: 1.3; text-wrap: balance; }
 p { margin: 0; }
 .muted { color: var(--muted); }
@@ -58,8 +58,17 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .msg { background: var(--good-bg); border-radius: 12px; padding: 12px 14px; }
 
 details.ch { background: var(--surface); border: 0; border-radius: 14px; }
-.upnext { --surface: #3c0000; --ink: #f5d0c5; --muted: #e0b3a0; --accent: #d69f7e; --accent-ink: #3c0000; --line: #774936; --star: #d69f7e; color: var(--ink); padding: 22px 18px 18px; gap: 18px; }
-.upnext h2 { font-family: var(--font-display); font-size: 1.45rem; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tile { min-height: clamp(84px, 13.500vh, 150px); padding: 10px; border: 0; border-radius: 24px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
+.tile strong { font-weight: 600; }
+.tile svg, .gear svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
+.gear { width: 48px; height: 48px; margin-right: -8px; border: 0; background: none; display: grid; place-items: center; flex: none; } .gear svg { width: 26px; height: 26px; }
+@media (min-width: 560px) and (max-height: 520px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+.irow { display: flex; align-items: center; gap: 14px; min-height: 56px; color: var(--ink); text-decoration: none; }
+.irow strong { font-weight: 600; line-height: 1.3; }
+.mrow input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+.morebtn { align-self: flex-start; min-height: 44px; margin: -8px 0; }
+.opt.right::after { content: "✓"; float: right; font-weight: 700; color: var(--good); } .opt.wrong::after { content: "✕"; float: right; font-weight: 700; color: var(--bad); }
 .menu { padding: 4px 16px; gap: 0; }
 .mrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; text-align: left; }
 .mrow strong { flex: 1; font-weight: 600; }
@@ -561,145 +570,71 @@ function allLevels() { var a = []; CHAPTERS.forEach(function (C) { (C.levels || 
 function isDone(L) { return S.lv[L.id] && S.lv[L.id].done; }
 function nextLevel() { var a = allLevels(); for (var i = 0; i < a.length; i++) if (!isDone(a[i])) return a[i]; return null; }
 
-/* ================= First-run tutorial ================= */
-var TUT = [
-  { h: "How this works", p: "Each level takes about five minutes. You read one idea with a picture, watch the code run step by step, then answer three short questions." },
-  { h: "Mistakes are the point", p: "A wrong answer shows you the explanation, and the question comes back once. Hints cost no points, but a star needs a level done without them. Old questions come back in short reviews with growing gaps, which is how memory sticks, and you can replay any level or run a practice mix whenever you like." },
-  { h: "No streaks, no pressure", p: "Skip a day or a week and nothing is lost. Play any level in any order. The game grows over the year with harder chapters." }
-];
-function tutorial(i) {
-  clear();
-  var t = TUT[i];
-  var c = el("div", "card");
-  c.appendChild(el("div", "label", "Quick tour " + (i + 1) + " of " + TUT.length));
-  c.appendChild(el("h1", null, t.h));
-  c.appendChild(el("p", null, t.p));
-  var last = i === TUT.length - 1;
-  c.appendChild(btn(last ? "Start playing" : "Next", "btn", function () { if (last) { S.seen = true; save(); home(); } else tutorial(i + 1); }));
-  if (i === 0 && window.progressScreen) c.appendChild(btn("I already have progress", "btn ghost", progressScreen));
-  app.appendChild(c);
-}
-
 /* ================= Home ================= */
-/* One main thing (the next level), then a short menu. Everything else is one tap away under All levels and More. */
+/* Every option is the same size. Nothing is pushed. Settings sit behind the small gear. */
 function menuRow(ic, text, fn, note) {
   var b = btn("", "mrow", fn); if (window.icon) b.appendChild(icon(ic)); b.appendChild(el("strong", null, text));
   if (note) b.appendChild(el("small", null, note)); return b;
 }
+function tile(ic, text, fn) { var b = btn("", "tile", fn); if (window.icon) b.appendChild(icon(ic)); b.appendChild(el("strong", null, text)); return b; }
 function home() {
-  if (!S.seen) return tutorial(0);
+  if (!S.seen) { S.seen = true; save(); }
   clear();
-  app.appendChild(el("h1", null, "C++ Reading Plan"));
-  var nr = nextRank(), prev = 0; RANKS.forEach(function (x) { if (S.xp >= x[0]) prev = x[0]; });
-  var row = el("div", "status"), bar = el("div", "bar"), fill = el("span"); bar.appendChild(fill);
-  row.appendChild(el("span", "rank", rank()[1])); row.appendChild(bar); app.appendChild(row);
-  setTimeout(function () { fill.style.width = (nr ? Math.round(100 * (S.xp - prev) / (nr[0] - prev)) : 100) + "%"; }, 60);
-  var nl = nextLevel();
-  if (nl) {
-    var up = el("div", "card upnext"); up.appendChild(el("h2", null, nl.t));
-    up.appendChild(btn("Play next level", "btn", function () { intro(nl.id); })); app.appendChild(up);
-  }
-  var m = el("div", "card menu"), due = dueIds().length;
-  if (window.openReels) m.appendChild(menuRow("play", "Lazy day feed", function () { openReels("all"); }));
-  if (window.longOpen) m.appendChild(menuRow("film", "Longer videos", longOpen));
-  if (due) m.appendChild(menuRow("redo", "Review", startReview, due + " due"));
-  if ((S.log[today()] || 0) >= 1 && S.chest !== today()) m.appendChild(menuRow("star", "Today's chest", chestScreen));
-  m.appendChild(menuRow("list", "All levels", levelsScreen));
-  m.appendChild(menuRow("more", "More", moreScreen));
-  app.appendChild(m);
-}
-function levelsScreen() {
-  clear(); topbar("", home, "← Home");
-  app.appendChild(el("h1", null, "All levels"));
-  var nl = nextLevel(), lastTrack = null, soon = [];
-  CHAPTERS.forEach(function (C) {
-    var lv = C.levels || []; if (!lv.length) { soon.push(C.title); return; }
-    if ((C.track || null) !== lastTrack) { lastTrack = C.track || null; app.appendChild(el("h2", "group", C.track || "Going deeper")); }
-    var done = lv.filter(isDone).length, all = done === lv.length;
-    var d = document.createElement("details"); d.className = "ch" + (all ? " chdone" : ""); if (nl && nl.ch === C) d.open = true;
-    var sm = document.createElement("summary"); sm.appendChild(el("strong", null, C.title)); sm.appendChild(el("small", null, all ? "✓" : done + "/" + lv.length)); d.appendChild(sm);
-    var list = el("div", "chbody");
-    lv.forEach(function (L) {
-      var b = btn("", "level" + (isDone(L) ? " done" : "") + (nl && nl.id === L.id ? " next" : ""), function () { intro(L.id); });
-      b.appendChild(el("span", "ltxt", L.t)); if (isDone(L)) b.appendChild(starsEl(S.lv[L.id].stars)); list.appendChild(b);
-    });
-    d.appendChild(list); app.appendChild(d);
-  });
-  if (soon.length) { var s = document.createElement("details"); s.className = "ch"; var ss = document.createElement("summary"); ss.appendChild(el("strong", null, "Coming later")); s.appendChild(ss); var sl = el("div", "chbody"); sl.appendChild(el("p", "muted", soon.join(", ") + ".")); s.appendChild(sl); app.appendChild(s); }
+  var top = el("div", "toprow"), gear = btn("", "gear", moreScreen); gear.setAttribute("aria-label", "Settings"); if (window.icon) gear.appendChild(icon("gear"));
+  if (window.sceneEl) app.appendChild(sceneEl(window.progressAll ? progressAll() : 0));
+  top.appendChild(el("h1", null, "C++ Reading Plan")); top.appendChild(gear); app.appendChild(top);
+  app.appendChild(el("div", "sgap"));
+  var g = el("div", "tiles");
+  if (window.openReels) g.appendChild(tile("play", "Lazy feed", function () { openReels("all"); }));
+  if (window.longOpen) g.appendChild(tile("film", "Long videos", longOpen));
+  g.appendChild(tile("list", "Levels", function () { levelsScreen(); }));
+  g.appendChild(tile("cards", "Practice", function () { if (dueIds().length) startReview(); else startFeed(); }));
+  if (window.TOPICS) g.appendChild(tile("check", "Topics", function () { topicsScreen(); }));
+  g.appendChild(tile("ear", "Listen", passiveScreen));
+  g.appendChild(tile("book", "Read", libScreen));
+  g.appendChild(tile("cap", "Course", courseScreen));
+  if (!window.CAN_EMBED) g.appendChild(tile("chat", "Ask Claude", askScreen));
+  app.appendChild(g);
 }
 function moreScreen() {
   clear(); topbar("", home, "← Home");
-  app.appendChild(el("h1", null, "More"));
-  var m = el("div", "card menu"), seenN = Object.keys(S.q).some(function (id) { return ALLQ[id]; });
-  if (window.TOPICS) m.appendChild(menuRow("list", "Topic checklist", topicsScreen));
-  if (seenN) m.appendChild(menuRow("redo", "Practice cards", startFeed));
-  if (!window.CAN_EMBED) m.appendChild(menuRow("chat", "Ask Claude", askScreen));
-  m.appendChild(menuRow("book", "Library", libScreen));
-  m.appendChild(menuRow("sound", "Podcasts and notes", passiveScreen));
-  m.appendChild(menuRow("grid", "LinkedIn course", courseScreen));
-  app.appendChild(m);
+  app.appendChild(el("h1", null, "Settings"));
   var t = el("div", "card menu");
   if (window.progressScreen) t.appendChild(menuRow("out", "Move my progress", progressScreen));
   t.appendChild(menuRow("star", "Effects", function () { S.fx = !fxOn(); save(); document.body.className = fxOn() ? "fx" : ""; moreScreen(); }, fxOn() ? "On" : "Off"));
-  t.appendChild(menuRow("home", "Quick tour", function () { tutorial(0); }));
   var rs = menuRow("bin", "Reset my progress", function () {
     if (rs.dataset.sure) { S = { xp: 0, lv: {}, missed: [], days: [], seen: true, q: {}, log: {}, fx: fxOn(), feedN: {}, chest: "", tipI: 0 }; save(); home(); }
     else { rs.dataset.sure = "1"; rs.querySelector("strong").textContent = "Tap again to erase everything"; }
   });
   t.appendChild(rs); app.appendChild(t);
 }
+/* Shows only the first sentence. The rest waits behind "More". */
+function brief(host, html, cls) {
+  var m = /^([\s\S]{25,}?[.?!])\s+(?=[A-Z<#"“])/.exec(html), p = el("p", cls), n = function (t, x) { return (t.match(x) || []).length; };
+  while (m && (n(m[1], /<(b|code)>/g) !== n(m[1], /<\/(b|code)>/g))) m = null;
+  p.innerHTML = m ? m[1] : html; host.appendChild(p);
+  if (m) { var b = btn("More", "link morebtn", function (e) { if (e && e.stopPropagation) e.stopPropagation(); p.innerHTML = html; b.remove(); }); host.appendChild(b); }
+}
 
 /* ================= Level: idea, watch, play ================= */
 function topbar(label, backFn, backText) {
   var top = el("div", "toprow");
-  top.appendChild(btn(backText || "← Back", "link", backFn || moreScreen));
+  var bk = btn("", "back", backFn || home); bk.setAttribute("aria-label", (backText || (backFn ? "Back" : "Home")).replace("← ", "")); if (window.icon) bk.appendChild(icon("back")); else bk.textContent = "←";
+  top.appendChild(bk);
   if (label) top.appendChild(el("span", "muted small", label));
   app.appendChild(top);
-}
-function topicCount() {
-  var n = { all: 0, done: 0 };
-  TOPICS.forEach(function (g) { g[1].forEach(function (t) { n.all++; if (LVL[t[1]] && isDone(LVL[t[1]])) n.done++; }); });
-  return n;
-}
-function topicsScreen() {
-  clear(); topbar("");
-  app.appendChild(el("h1", null, "Your C++ topics"));
-  var n = topicCount();
-  app.appendChild(el("p", "muted", n.done + " of " + n.all));
-  TOPICS.forEach(function (g) {
-    var c = el("div", "card"); c.appendChild(el("h2", null, g[0]));
-    var list = el("div", "levels");
-    g[1].forEach(function (t) {
-      var L = LVL[t[1]]; if (!L) return;
-      var b = el("button", "level" + (isDone(L) ? " done" : "")); b.type = "button";
-      b.appendChild(el("span", "badge", isDone(L) ? "✓" : ""));
-      var x = el("span", "ltxt"); x.textContent = t[0]; b.appendChild(x);
-      b.addEventListener("click", function () { intro(L.id); });
-      list.appendChild(b);
-    });
-    c.appendChild(list); app.appendChild(c);
-  });
 }
 function intro(id) {
   clear();
   var L = LVL[id];
-  topbar("1 of 3", levelsScreen, "← Levels");
+  topbar("", introBack || function () { chapterScreen(L.ch); });
   app.appendChild(el("h1", null, L.t));
   var c = el("div", "card");
-  c.appendChild(el("h2", null, L.q));
-  c.appendChild(visualEl(L.v));
-  var p = el("p"); p.innerHTML = L.idea; c.appendChild(p);
+  c.appendChild(visualEl(L.v)); brief(c, L.idea);
   app.appendChild(c);
-  if (isDone(L)) {
-    var rp = el("div", "msg"); rp.appendChild(el("span", null, "You have played this level. Best so far: ")); rp.appendChild(starsEl(S.lv[id].stars));
-    rp.appendChild(el("span", null, " Replays shuffle the answer order and can raise your stars."));
-    app.appendChild(rp);
-    app.appendChild(btn("Replay the questions", "btn", function () { startLevel(id); }));
-    if (L.code) app.appendChild(btn("Watch the code again", "btn ghost", function () { watch(id); }));
-    return;
-  }
-  if (L.code) app.appendChild(btn("Next: watch the code", "btn", function () { watch(id); }));
-  else app.appendChild(btn("Start the questions", "btn", function () { startLevel(id); }));
+  if (isDone(L)) app.appendChild(starsEl(S.lv[id].stars));
+  if (L.code) app.appendChild(btn("See the code", "btn", function () { watch(id); }));
+  app.appendChild(btn("Quiz", L.code ? "btn ghost" : "btn", function () { startLevel(id); }));
 }
 function tracer(code, steps) {
   var lines = code.split("\n"), idx = -1;
@@ -718,7 +653,7 @@ function tracer(code, steps) {
     vars.innerHTML = "";
     var cur = idx >= 0 ? steps[idx].v : {}, pv = idx > 0 ? steps[idx - 1].v : {};
     Object.keys(cur).forEach(function (k) { vars.appendChild(el("span", "var" + (pv[k] !== cur[k] ? " chg" : ""), k + " = " + cur[k])); });
-    note.textContent = idx < 0 ? "Press Step to run the first line." : steps[idx].n + (idx === steps.length - 1 ? " That is the end." : "");
+    note.textContent = idx < 0 ? "" : steps[idx].n;
     back.disabled = idx < 0; step.disabled = idx >= steps.length - 1;
   }
   draw();
@@ -727,18 +662,17 @@ function tracer(code, steps) {
 function watch(id) {
   clear();
   var L = LVL[id];
-  topbar("2 of 3", function () { intro(id); }, "← Back");
-  app.appendChild(el("h1", null, L.trace ? "Watch it run" : "Read it line by line"));
+  topbar("", function () { intro(id); }, "← Back");
+  app.appendChild(el("h1", null, L.t));
   if (L.trace) {
     app.appendChild(tracer(L.code, L.trace));
-    if (L.extra) { var c2 = el("div", "card"); c2.appendChild(el("div", "label", "The class used here")); var p2 = el("pre"); p2.textContent = L.extra; c2.appendChild(p2); app.appendChild(c2); }
+    if (L.extra) { var c2 = el("div", "card"); c2.appendChild(el("div", "label", "The class")); var p2 = el("pre"); p2.textContent = L.extra; c2.appendChild(p2); app.appendChild(c2); }
   } else {
     var c = el("div", "card");
-    c.appendChild(el("p", "muted", "Read each line and say to yourself what it does. Then check against the picture on the previous page."));
     var pre = el("pre"); pre.textContent = L.code; c.appendChild(pre);
     app.appendChild(c);
   }
-  app.appendChild(btn("Start the questions", "btn", function () { startLevel(id); }));
+  app.appendChild(btn("Quiz", "btn", function () { startLevel(id); }));
 }
 
 /* ================= Play ================= */
@@ -752,19 +686,19 @@ function startReview() {
 function feedStop(msg) {
   clear(); topbar("");
   var c = el("div", "card end");
-  c.appendChild(el("div", "big", "That's it for now"));
+  c.appendChild(el("div", "big", "See you tomorrow"));
   c.appendChild(el("p", null, msg));
-  c.appendChild(btn("Back to home", "btn", home));
+  c.appendChild(btn("Home", "btn", home));
   app.appendChild(c);
 }
 function startFeed() {
   var h = new Date().getHours(), t = today(), done = S.feedN[t] || 0;
-  if (h >= 23 || h < 5) return feedStop("It is late. Sleep is when this memory sticks. The feed will be here tomorrow.");
-  if (done >= 30) return feedStop("That is plenty for today: " + done + " cards. Go and walk the dog. The feed will be here tomorrow.");
+  if (h >= 23 || h < 5) return feedStop("It is late. Sleep helps you remember.");
+  if (done >= 30) return feedStop(done + " cards today. Well done.");
   var seen = Object.keys(S.q).filter(function (id) { return ALLQ[id]; });
-  if (!seen.length) return home();
+  if (!seen.length) seen = allLevels().slice(0, 10).map(function (L) { return L.qs[0].id; });
   var due = dueIds();
-  var rest = seen.filter(function (id) { return due.indexOf(id) < 0; }).sort(function (a, b) { return (S.q[a].b - S.q[b].b) || (Math.random() - 0.5); });
+  var rest = seen.filter(function (id) { return due.indexOf(id) < 0; }).sort(function (a, b) { return (((S.q[a] || {}).b || 0) - ((S.q[b] || {}).b || 0)) || (Math.random() - 0.5); });
   play({ kind: "feed", queue: due.concat(rest).slice(0, Math.min(10, 30 - done)) });
 }
 var TIPS = [
@@ -792,48 +726,26 @@ var ICONS = {
 
 function thumbEl(name) {
   if (typeof ICONS !== "undefined" && ICONS[name]) {
-    var w = document.createElement("div"); w.setAttribute("aria-hidden", "true"); w.style.cssText = "flex:none;width:56px;height:56px;border-radius:12px;background:#fff;border:1px solid var(--line, #ccc);display:flex;align-items:center;justify-content:center";
-    var im = document.createElement("img"); im.src = ICONS[name]; im.alt = ""; im.width = 32; im.height = 32; im.style.cssText = "width:32px;height:32px;image-rendering:auto";
+    var w = document.createElement("div"); w.setAttribute("aria-hidden", "true"); w.style.cssText = "flex:none;width:48px;height:48px;border-radius:50%;background:#fffaf7;display:flex;align-items:center;justify-content:center";
+    var im = document.createElement("img"); im.src = ICONS[name]; im.alt = ""; im.width = 26; im.height = 26; im.style.cssText = "width:26px;height:26px;image-rendering:auto";
     w.appendChild(im); return w;
   }
-  var words = name.replace(/[^A-Za-z0-9+# ]/g, " ").trim().split(/\s+/);
-  var ini = (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : name.slice(0, 2)).toUpperCase();
-  var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
-  var d = document.createElement("div"); d.setAttribute("aria-hidden", "true"); d.style.flex = "none"; d.style.lineHeight = "0";
-  d.innerHTML = '<svg viewBox="0 0 56 56" width="56" height="56"><rect width="56" height="56" rx="12" fill="' + ["#774936", "#3c0000", "#91502a"][h % 3] + '"/><text x="28" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + esc(ini) + "</text></svg>";
-  return d;
+  return orb(0, /episode|cast|daily/i.test(name) ? IC.ear : /^#/.test(name) ? IC.heart : /explorer/i.test(name) ? IC.play : IC.book, 48);
 }
 function itemRow(it) {
-  var row = el("div"); row.style.display = "flex"; row.style.gap = "12px"; row.style.alignItems = "flex-start";
-  var body = el("div"); body.style.display = "flex"; body.style.flexDirection = "column"; body.style.gap = "4px"; body.style.minWidth = "0";
-  var a = document.createElement("a"); a.href = it.u; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = it.n + " ↗";
-  a.style.fontWeight = "700"; a.style.color = "var(--accent)"; a.style.minHeight = "32px";
-  body.appendChild(a); body.appendChild(el("p", "muted small", it.d));
-  row.appendChild(thumbEl(it.n)); row.appendChild(body);
-  return row;
+  var a = document.createElement("a"); a.className = "irow"; a.href = it.u; a.target = "_blank"; a.rel = "noopener noreferrer";
+  a.appendChild(thumbEl(it.i || it.n)); var x = el("span", "ltxt"); x.appendChild(el("strong", null, it.n.replace(": design patterns", ""))); if (it.d) x.appendChild(el("small", null, it.d)); a.appendChild(x);
+  return a;
 }
-/* Passive learning: links open outside the page (embedded players are not allowed here). */
+/* Links open outside the page. YouTube channels are not here: they are in the feed and under Long videos. */
 var PASSIVE = [
-  { g: "Podcasts: hands free, good for walking the dog", items: [
-    { n: "CppCast", u: "https://cppcast.com/", d: "Interviews with people from the C++ community. Some episodes are advanced. Skip any that lose you and try another." },
-    { n: "Software Engineering Daily", u: "https://softwareengineeringdaily.com/", d: "A long-running podcast about how real software systems are built. Pick episodes on topics you recognise." }
+  { g: "Podcasts", items: [
+    { n: "CppCast", u: "https://cppcast.com/", d: "C++" },
+    { n: "Software Engineering Daily", u: "https://softwareengineeringdaily.com/", d: "How systems are built" }
   ] },
-  { g: "YouTube: C++ talks and lessons", items: [
-    { n: "CppCon", u: "https://www.youtube.com/@CppCon", d: "Talks from the big C++ conference. Many are advanced, so look for the 'Back to Basics' ones first." },
-    { n: "The Cherno", u: "https://www.youtube.com/@TheCherno", d: "A long C++ series that explains memory, classes and tools clearly. Good when a level here felt too fast." },
-    { n: "C++ Weekly", u: "https://www.youtube.com/@cppweekly", d: "Short episodes, each about one C++ feature or habit. Good for a 10-minute break." }
-  ] },
-  { g: "YouTube: concepts and design", items: [
-    { n: "Computerphile", u: "https://www.youtube.com/@Computerphile", d: "Friendly videos on computer science ideas. Good for the big picture." },
-    { n: "Code Aesthetic", u: "https://www.youtube.com/@CodeAesthetic", d: "Short videos about writing clear, well-designed code. Examples are not always in C++, but the ideas carry over." },
-    { n: "ArjanCodes", u: "https://www.youtube.com/@ArjanCodes", d: "Software design and clean code. Many examples use Python, and the design ideas transfer to C++." }
-  ] },
-  { g: "YouTube: interview thinking", items: [
-    { n: "NeetCode", u: "https://www.youtube.com/@NeetCode", d: "Walkthroughs of common interview problems. Mostly not in C++, but the thinking is what you copy." }
-  ] },
-  { g: "Instagram (use carefully)", items: [
-    { n: "#cpp hashtag", u: "https://www.instagram.com/explore/tags/cpp/", d: "Short posts and reels. Quality varies a lot and I cannot vouch for individual accounts. Treat anything you see as a lead, not a lesson." },
-    { n: "#softwarearchitecture hashtag", u: "https://www.instagram.com/explore/tags/softwarearchitecture/", d: "Diagrams and short explainers. Same warning: check anything useful against the library page." }
+  { g: "Instagram", items: [
+    { n: "#cpp", u: "https://www.instagram.com/explore/tags/cpp/" },
+    { n: "#softwarearchitecture", u: "https://www.instagram.com/explore/tags/softwarearchitecture/" }
   ] }
 ];
 var RECENT = { asOf: "9 Dec 2026", items: [
@@ -846,10 +758,10 @@ var RECENT = { asOf: "9 Dec 2026", items: [
 ] };
 function passiveScreen() {
   clear(); topbar("");
-  app.appendChild(el("h1", null, "Podcasts and notes"));
-  var rc = el("div", "card"); rc.appendChild(el("div", "label", "Recent episodes (from public podcast feeds, " + RECENT.asOf + ")"));
+  app.appendChild(el("h1", null, "Listen"));
+  var rc = el("div", "card"); rc.appendChild(el("div", "label", "Episodes"));
   RECENT.items.forEach(function (it) {
-    var row = itemRow({ n: it.t, u: it.u, d: it.s + " · " + it.d });
+    var row = itemRow({ n: it.t, u: it.u, d: it.s, i: it.s });
     rc.appendChild(row);
   });
   app.appendChild(rc);
@@ -860,12 +772,12 @@ function passiveScreen() {
     });
     app.appendChild(c);
   });
-  var n = el("div", "card"); n.appendChild(el("h2", null, "What I learned"));
-  var ta = el("textarea"); ta.id = "passnote"; ta.maxLength = 300; ta.setAttribute("aria-label", "One sentence about what you learned"); ta.placeholder = "One sentence, in your own words"; ta.style.minHeight = "72px";
+  var n = el("div", "card"); n.appendChild(el("h2", null, "Notes"));
+  var ta = el("textarea"); ta.id = "passnote"; ta.maxLength = 300; ta.setAttribute("aria-label", "One sentence about what you learned"); ta.placeholder = "What did you learn?"; ta.style.minHeight = "72px";
   var list = el("div", "chat");
   if (!S.notes) S.notes = [];
   function draw() { list.innerHTML = ""; S.notes.slice(-5).reverse().forEach(function (x) { addBubble(list, "me", x.d + ": " + x.t); }); }
-  var sv = btn("Save my note", "btn", function () {
+  var sv = btn("Save", "btn", function () {
     var t = ta.value.trim(); if (!t) { ta.focus(); return; }
     S.notes.push({ d: today(), t: t }); if (S.notes.length > 50) S.notes.shift(); S.xp += 5; markDay(); save();
     ta.value = ""; draw(); floatXP(n, "+5"); confetti(12);
@@ -887,51 +799,42 @@ var COURSE = [
 ];
 function courseScreen() {
   clear(); topbar("");
-  app.appendChild(el("h1", null, "LinkedIn course"));
-  var c0 = el("div", "card");
-  c0.appendChild(el("p", null, "Complete Guide to C++ Programming Foundations. Totally optional: this game plus the free library covers the same ground."));
-  c0.appendChild(el("p", "muted small", "The course needs a LinkedIn Learning subscription. Some universities and public libraries give free access, so it is worth asking. Do not share your password with anyone, including me."));
-  var a = document.createElement("a"); a.href = COURSE_URL; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open the course page ↗";
-  a.style.fontWeight = "700"; a.style.color = "var(--accent)"; a.style.minHeight = "32px"; c0.appendChild(a);
-  app.appendChild(c0);
+  app.appendChild(el("h1", null, "Course"));
+  var c0 = el("div", "card"); c0.appendChild(itemRow({ n: "C++ Foundations", u: COURSE_URL, d: "LinkedIn Learning, paid" })); app.appendChild(c0);
   if (!S.course) S.course = {};
-  var left = el("p", "muted small"); app.appendChild(left);
-  function upd() { var m = 0, t = 0; COURSE.forEach(function (x, i) { t += x.m; if (!S.course[i]) m += x.m; }); left.textContent = "About " + m + " of " + t + " minutes of video left. Sections marked 'most useful' matter most for reading real code."; }
+  var bo = el("div", "bigorb"); app.appendChild(bo);
+  function fill() { bo.innerHTML = ""; bo.appendChild(orb(COURSE.filter(function (x, i) { return S.course[i]; }).length / COURSE.length, IC.cap, 112)); }
+  fill();
+  var c = el("div", "card menu"); app.appendChild(c);
   COURSE.forEach(function (x, i) {
-    var c = el("div", "card");
-    var lab = document.createElement("label"); lab.style.display = "flex"; lab.style.alignItems = "center"; lab.style.gap = "12px"; lab.style.minHeight = "48px";
-    var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "course" + i; cb.checked = !!S.course[i]; cb.style.width = "24px"; cb.style.height = "24px"; cb.style.accentColor = "var(--accent)";
-    cb.addEventListener("change", function () { S.course[i] = cb.checked; save(); upd(); });
-    var tx = el("span"); tx.appendChild(el("strong", null, x.s)); tx.appendChild(el("div", "muted small", x.m + " min of video" + (x.core ? " · most useful" : "")));
-    lab.appendChild(cb); lab.appendChild(tx); c.appendChild(lab);
-    if (x.lv && LVL[x.lv]) c.appendChild(btn("Matching level: " + LVL[x.lv].t, "btn ghost", function () { intro(x.lv); }));
-    app.appendChild(c);
+    var lab = document.createElement("label"); lab.className = "mrow";
+    var cb = document.createElement("input"); cb.type = "checkbox"; cb.id = "course" + i; cb.checked = !!S.course[i];
+    cb.addEventListener("change", function () { S.course[i] = cb.checked; save(); fill(); });
+    lab.appendChild(cb); lab.appendChild(el("strong", null, x.s.replace(/^\d+\. |( with)? C\+\+ foundations|^(\d+\. )?The /g, ""))); lab.appendChild(el("small", null, x.m + " min")); c.appendChild(lab);
   });
-  upd();
 }
 /* Library: external explanations. Links open outside the page. */
 var LIB = [
-  { g: "Learn step by step", items: [
-    { n: "learncpp.com", u: "https://www.learncpp.com/", d: "A free, patient C++ course in short lessons with examples. Use it when a level in this game feels too fast: find the same topic there and read it slowly." },
-    { n: "isocpp.org FAQ", u: "https://isocpp.org/faq", d: "Short questions and answers from the C++ standards community, such as when to use virtual or why copying costs time. Use it for a quick 'why' on one topic." }
+  { g: "Learn", items: [
+    { n: "learncpp.com", u: "https://www.learncpp.com/", d: "Free course" },
+    { n: "isocpp.org FAQ", u: "https://isocpp.org/faq", d: "Short answers" }
   ] },
-  { g: "Look things up", items: [
-    { n: "cppreference", u: "https://en.cppreference.com/w/", d: "The standard reference for every C++ function, container and keyword, with small examples. Use it when you meet something in code you do not recognise. It is dense, so read the examples first." },
-    { n: "C++ Core Guidelines", u: "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines", d: "Rules of thumb from the language's designers, with reasons. Use it to understand why a team writes code a certain way, for example why smart pointers are preferred." }
+  { g: "Look up", items: [
+    { n: "cppreference", u: "https://en.cppreference.com/w/", d: "Every function" },
+    { n: "C++ Core Guidelines", u: "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines", d: "Good habits" }
   ] },
-  { g: "Design and modeling", items: [
-    { n: "Refactoring Guru: design patterns", u: "https://refactoring.guru/design-patterns", d: "Each pattern explained with diagrams and plain words. Use it for the patterns chapter, or when a class name in a codebase ends in Factory, Observer or Strategy." },
-    { n: "UML Diagrams", u: "https://www.uml-diagrams.org/", d: "How to read class and sequence diagrams: what each box, line and arrowhead means. Use it when a diagram at work looks unfamiliar." }
+  { g: "Design", items: [
+    { n: "Refactoring Guru: design patterns", u: "https://refactoring.guru/design-patterns", d: "Patterns" },
+    { n: "UML Diagrams", u: "https://www.uml-diagrams.org/", d: "Reading diagrams" }
   ] },
-  { g: "Build and try", items: [
-    { n: "Compiler Explorer", u: "https://godbolt.org/", d: "Type C++ in the browser, pick a compiler and see the result at once. Use it to test a small idea without installing anything." },
-    { n: "CMake tutorial", u: "https://cmake.org/cmake/help/latest/guide/tutorial/index.html", d: "The official step-by-step guide to the most common C++ build tool. Use it when a project has a CMakeLists.txt file and you want to know what it does." }
+  { g: "Build", items: [
+    { n: "Compiler Explorer", u: "https://godbolt.org/", d: "Try code online" },
+    { n: "CMake tutorial", u: "https://cmake.org/cmake/help/latest/guide/tutorial/index.html", d: "Building projects" }
   ] }
 ];
 function libScreen() {
   clear(); topbar("");
-  app.appendChild(el("h1", null, "Library of explanations"));
-  app.appendChild(el("p", "muted", "Free, well-known sites. They open in your browser. Start with the one that fits your question."));
+  app.appendChild(el("h1", null, "Read"));
   LIB.forEach(function (grp) {
     var c = el("div", "card");
     c.appendChild(el("div", "label", grp.g));
@@ -940,8 +843,6 @@ function libScreen() {
     });
     app.appendChild(c);
   });
-  app.appendChild(el("p", "muted small", "Not sure which to use? Ask Claude from the home screen and say what you are stuck on."));
-  app.appendChild(btn("Ask Claude instead", "btn ghost", askScreen));
 }
 /* Ask Claude: free questions about builds, code or architecture (uses the page's `sample` capability). */
 var ASKH = [];
@@ -949,14 +850,13 @@ var ASK_RULES = "You are a patient C++ and software-architecture tutor for a uni
 function addBubble(host, who, text) { var b = el("div", "bubble " + who); b.textContent = text; host.appendChild(b); return b; }
 function askScreen() {
   clear(); topbar("");
-  app.appendChild(el("h1", null, "Ask a C++ question"));
+  app.appendChild(el("h1", null, "Ask Claude"));
   var c = el("div", "card");
-  c.appendChild(el("p", null, "Ask about a specific C++ build, a piece of code or an architecture. Answers are short and in plain words."));
-  c.appendChild(el("p", "muted small", "Your text is sent to Claude. Do not paste passwords, keys or your employer's confidential code."));
+  c.appendChild(el("p", "muted small", "Sent to Claude. No passwords or work code."));
   var qbox = el("textarea"); qbox.id = "askq"; qbox.maxLength = 2000; qbox.setAttribute("aria-label", "Your question");
-  qbox.placeholder = "Your question, for example: why does this class have a virtual destructor?";
+  qbox.placeholder = "Your question";
   var cbox = el("textarea"); cbox.id = "askcode"; cbox.maxLength = 6000; cbox.setAttribute("aria-label", "Optional code, error or design description");
-  cbox.placeholder = "Optional: paste the code, the error message, or describe the design";
+  cbox.placeholder = "Code (optional)";
   var chips = el("div", "chips");
   ["Explain this design in plain words", "Why would a team choose inheritance here?", "How do I fix this build error?", "How should I structure a small inventory app?"].forEach(function (t) {
     var ch = el("button", "chip", t); ch.type = "button";
@@ -995,21 +895,21 @@ function chestSvg(open) {
   return '<svg viewBox="0 0 80 64" width="110" height="88" role="img" aria-label="Treasure chest"><rect x="8" y="26" width="64" height="32" rx="6" fill="var(--code-bg)" stroke="var(--accent)" stroke-width="3"/><g' + (open ? ' transform="translate(0,-10) rotate(-14 8 22)"' : "") + '><rect x="8" y="12" width="64" height="16" rx="6" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/></g><rect x="34" y="26" width="12" height="14" rx="3" fill="var(--star)"/></svg>';
 }
 function chestScreen() {
-  clear(); topbar("", home, "← Home");
+  clear(); topbar("", levelsScreen, "← Levels");
   var c = el("div", "card end");
   var ch = el("div", "chest ready"); ch.innerHTML = chestSvg(false); c.appendChild(ch);
   c.appendChild(el("h2", null, "Today's chest"));
-  var info = el("p", "muted", "You earned it by playing today. Tap to open.");
+  var info = el("p", "muted", "");
   c.appendChild(info);
-  var ob = btn("Open the chest", "btn", function () {
+  var ob = btn("Open", "btn", function () {
     var pts = pick([5, 5, 8, 10, 12, 15, 25]), tip = TIPS[S.tipI % TIPS.length];
     S.tipI++; S.xp += pts; S.chest = today(); save();
     ch.className = "chest"; ch.innerHTML = chestSvg(true);
     info.textContent = "+" + pts + " points"; info.className = "big";
     confetti(pts >= 15 ? 90 : 45); buzz([30, 40, 30]);
     c.removeChild(ob);
-    var tp = el("div", "msg"); tp.appendChild(el("strong", null, "Tip of the day. ")); tp.appendChild(el("span", null, tip)); c.appendChild(tp);
-    c.appendChild(btn("Back to home", "btn", home));
+    var tp = el("div", "msg"); tp.appendChild(el("span", null, tip)); c.appendChild(tp);
+    c.appendChild(btn("Home", "btn", home));
   });
   c.appendChild(ob);
   app.appendChild(c);
@@ -1022,18 +922,17 @@ function play(G) {
 function question(G) {
   clear();
   var id = G.queue[G.pos], q = ALLQ[id];
-  topbar(G.kind === "review" ? "Review" : G.kind === "feed" ? "Practice" : "3 of 3", home, "← Leave");
+  topbar("", home, "← Home");
   var dots = el("div", "dots"); dots.setAttribute("aria-hidden", "true");
   for (var d = 0; d < G.queue.length; d++) dots.appendChild(el("span", "dot" + (d < G.pos ? " on" : d === G.pos ? " cur" : "")));
   app.appendChild(dots);
-  if (G.kind === "feed") { var nr2 = nextRank(); app.appendChild(el("p", "tease", "Card " + (G.pos + 1) + " of " + G.total + (nr2 ? " · " + (nr2[0] - S.xp) + " points to " + nr2[1] : ""))); }
   var c = el("div", "card");
   if (G.retried[id]) c.appendChild(el("div", "label", "Second try"));
   c.appendChild(el("h2", null, q.p));
   if (q.code) { var pre = el("pre"); pre.textContent = q.code; c.appendChild(pre); }
   var opts = el("div", "opts"), fb = el("div"), hintBox = el("div");
   fb.setAttribute("aria-live", "polite");
-  var hintBtn = btn("Give me a hint", "btn ghost", function () { hintBox.className = "hint"; hintBox.textContent = q.h; hintBtn.disabled = true; G.hinted = true; });
+  var hintBtn = btn("Hint", "btn ghost", function () { hintBox.className = "hint"; hintBox.textContent = q.h; hintBtn.disabled = true; G.hinted = true; });
   var order = q.o.map(function (_, i) { return i; });
   if (G.shuf || G.retried[id]) order.sort(function () { return Math.random() - 0.5; });
   var buttons = [];
@@ -1050,23 +949,22 @@ function answer(G, q, k, order, buttons, fb, hintBtn, card) {
   buttons.forEach(function (b) { b.disabled = true; });
   hintBtn.style.display = "none";
   fb.className = "fb " + (ok ? "good" : "bad"); fb.innerHTML = "";
-  fb.appendChild(el("strong", null, ok ? (firstTry ? "Correct. +10 points" : "Correct this time. +5 points") : "Not quite."));
+  fb.appendChild(el("strong", null, ok ? "Correct" : "Not quite"));
   if (!ok) buttons[k].classList.add("wrong");
   buttons[order.indexOf(q.a)].classList.add("right");
   if (ok) buttons[k].classList.add("hit");
-  fb.appendChild(el("span", null, (ok ? "" : "The answer is “" + q.o[q.a] + "”. ") + q.e));
+  fb.appendChild(el("span", null, q.e));
   if (ok) {
     var pts = firstTry ? 10 : 5; S.xp += pts; G.gained += pts;
     if (firstTry && !G.hinted) G.first++;
     if (firstTry) { srs(q.id, true); G.combo++; }
     floatXP(card, "+" + pts); buzz(15);
-    if (G.combo >= 3) fb.appendChild(el("span", "combo", G.combo + " first tries in a row"));
     if (G.kind === "feed") {
       var bonus = 0, why = "";
       if (G.combo === 3 && firstTry) { bonus = 5; why = "3 in a row bonus"; }
       else if (G.combo === 5 && firstTry) { bonus = 10; why = "5 in a row bonus"; }
       else if (Math.random() < 0.3) { bonus = pick([3, 5, 8, 12]); why = "Surprise bonus"; }
-      if (bonus) { S.xp += bonus; G.gained += bonus; fb.appendChild(el("span", "combo", why + ": +" + bonus + " points")); confetti(18); buzz([20, 30, 20]); }
+      if (bonus) { S.xp += bonus; G.gained += bonus; fb.appendChild(el("span", "combo", "+" + bonus)); confetti(18); buzz([20, 30, 20]); }
     }
   } else {
     srs(q.id, false); G.combo = 0; buzz([40, 30, 40]);
@@ -1092,21 +990,21 @@ function finish(G) {
     if (!prev || !prev.done || n > prev.stars) S.lv[G.lid] = { done: true, stars: n };
     save();
     c.appendChild(el("div", "big", "Level done"));
-    c.appendChild(starsEl(n, true)); big = n === 3 ? 2 : 1;
+    var ob = el("div", "bigorb"); ob.appendChild(orb(share(LVL[G.lid].ch.levels), trailIcon(LVL[G.lid].ch.title), 112)); c.appendChild(ob); c.appendChild(starsEl(n, true)); big = n === 3 ? 2 : 1;
     nxt = nextLevel();
     var L = LVL[G.lid], chDone = L.ch.levels.every(isDone);
     if (chDone) big = 3;
-    if (chDone) c.appendChild(el("p", "msg", chName(L.ch) + " complete: " + L.ch.title + ". That is real progress."));
+    if (chDone) c.appendChild(el("p", "msg", L.ch.title + " complete"));
   } else {
-    c.appendChild(el("div", "big", G.kind === "review" ? "Review done" : "Feed done")); big = 1;
+    c.appendChild(el("div", "big", G.kind === "review" ? "Done" : "Done")); big = 1;
     var left = dueIds().length;
-    c.appendChild(el("p", "muted", G.first + " of " + G.total + " right" + (left ? ", " + left + " still due" : "")));
+    c.appendChild(el("p", "muted", G.first + " of " + G.total + " right"));
   }
   var rk = rank()[1];
   var pl = el("p", null, ""); c.appendChild(pl);
   countUp(pl, G.gained, function (v) { return "+" + v + " points"; });
-  if (rk !== G.rankBefore) { big = 3; c.appendChild(el("p", "msg", "New rank: " + rk + ".")); }
-  if (nxt && G.kind === "level") c.appendChild(btn("Next level", "btn", function () { intro(nxt.id); }));
+  if (rk !== G.rankBefore) { big = 3; c.appendChild(el("p", "msg", "New rank: " + rk)); }
+  if (nxt && G.kind === "level") c.appendChild(btn("Next level", "btn", function () { introBack = null; intro(nxt.id); }));
   if (G.kind === "level") c.appendChild(btn("Play again", "btn ghost", function () { startLevel(G.lid); }));
   if (G.kind === "feed") {
     if ((S.feedN[today()] || 0) < 30) c.appendChild(btn("10 more cards", "btn ghost", startFeed));
@@ -1417,6 +1315,8 @@ document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
+<script src="trail.js?v=15"></script>
+<script src="scene.js?v=15"></script>
 <script src="glass.js?v=15"></script>
 <script src="feed.js?v=15"></script>
 <script src="videos.js?v=15"></script>

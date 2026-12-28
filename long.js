@@ -22,13 +22,13 @@ function longRow(v) {
 function longEvery() { var have = {}, out = []; SERIES.forEach(function (s) { out = out.concat(s.videos); }); return out.concat(LONG).filter(function (v) { if (have[v.v]) return false; have[v.v] = 1; return true; }); }
 function longScreen() {
   longNow = null; clear(); topbar("", home, "← Home");
-  app.appendChild(el("h1", null, "Longer videos"));
+  app.appendChild(el("h1", null, "Long videos"));
   var mine = longMine(), every = longEvery(), going = every.filter(function (v) { var m = mine[v.v]; return m && m.t > 20 && !m.done; });
   if (going.length) {
     var g = el("div", "card"); g.appendChild(el("h2", null, "Continue watching")); going.slice(0, 3).forEach(function (v) { g.appendChild(longRow(v)); }); app.appendChild(g);
   }
   var has = {}; LONG.forEach(function (v) { has[v.c] = (has[v.c] || 0) + 1; if (v.l === "fr") has.fr = (has.fr || 0) + 1; });
-  var cats = [["cpp", "C++"], ["code", "Coding"], ["ai", "AI"], ["api", "APIs"], ["sec", "Security"], ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]].filter(function (c) { return has[c[0]] > 2; }).concat(SERIES.map(function (s) { return ["s:" + s.name, "Series: " + s.name]; }), [["all", "All"], ["save", "Watch later"]]);
+  var cats = [["cpp", "C++"], ["code", "Coding"], ["ai", "AI"], ["api", "APIs"], ["sec", "Security"], ["py", "Python"], ["algo", "Algorithms"], ["web", "Web"], ["game", "Game dev"], ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]].filter(function (c) { return has[c[0]] > 2; }).concat(SERIES.map(function (s) { return ["s:" + s.name, "Series: " + s.name]; }), [["all", "All"], ["save", "Watch later"]]);
   var pick = document.createElement("select"); pick.id = "longpick"; pick.className = "clipin"; pick.setAttribute("aria-label", "Topic");
   cats.forEach(function (c) { var o = el("option", null, c[1]); o.value = c[0]; o.selected = c[0] === longCat; pick.appendChild(o); });
   pick.addEventListener("change", function () { longCat = pick.value; longMore = 12; longScreen(); }); app.appendChild(pick);
@@ -42,7 +42,7 @@ function longScreen() {
 }
 function longOpen() { longCat = "cpp"; longMore = 12; LIBRARY.then(longScreen); }
 function longWatch(v) {
-  clear(); topbar("", longScreen, "← All videos");
+  clear(); topbar("", longScreen, "← Back");
   var m = longMine(v.v), box = el("div", "lplay"), f = document.createElement("iframe"), from = m.t && !m.done ? Math.max(0, Math.floor(m.t) - 3) : 0;
   f.title = v.t; f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
   f.src = "https://www.youtube-nocookie.com/embed/" + v.v + "?rel=0&playsinline=1&enablejsapi=1&start=" + from + "&origin=" + encodeURIComponent(location.origin);
@@ -64,7 +64,7 @@ function longWatch(v) {
   draw(); now.draw = draw; row.appendChild(later); row.appendChild(done); row.appendChild(btn("Note", "link", function () { var c = document.getElementById("longcard"); c.hidden = !c.hidden; if (!c.hidden) c.querySelector("textarea").focus(); })); app.appendChild(row);
   var c = el("div", "card"), ta = el("textarea"), msg = el("p", "small"); ta.id = "longnote"; ta.maxLength = 300; ta.placeholder = "What did you learn?"; ta.setAttribute("aria-label", "What you learned"); msg.setAttribute("aria-live", "polite");
   c.appendChild(ta); c.hidden = true;
-  c.appendChild(btn("Save my note", "btn", function () {
+  c.appendChild(btn("Save", "btn", function () {
     var t = ta.value.trim(); if (!t) { ta.focus(); return; }
     S.notes = S.notes || []; S.notes.push({ d: today(), t: t }); if (S.notes.length > 50) S.notes.shift(); S.xp += 5; markDay(); save(); ta.value = ""; msg.textContent = "Saved under More, Podcasts and notes."; floatXP(c, "+5");
   }));
