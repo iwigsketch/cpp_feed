@@ -13,4 +13,4 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 2. Edit a file, then open Source Control on the left, write a message and choose Commit & Push.
 3. The site updates about a minute later.
 
-Changed a `.js` or `.css` file? In `index.html`, raise the number in all four `?v=` links (to `?v=5`, and so on). Otherwise phones can mix the new page with old saved files.
+Changed a `.js` or `.css` file? In `index.html`, raise the number after `?v=` in all four links. Otherwise phones can mix the new page with old saved files.

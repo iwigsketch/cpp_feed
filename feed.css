@@ -116,3 +116,38 @@
 .yt iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
 .yt .btn { width: 100%; }
 .clipin { width: 100%; font: inherit; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; min-height: 52px; padding: 8px 12px; }
+
+/* Short phones, such as the small iPhone SE */
+@media (max-height: 520px) and (orientation: portrait) {
+  .rhook { font-size: 1.3rem; }
+  .rbody, .rcap { font-size: .95rem; line-height: 1.4; }
+  .rmain { gap: 9px; }
+  .rcard .opt { min-height: 46px; padding: 6px 12px; font-size: .92rem; line-height: 1.3; }
+  .rail > * { min-height: 50px; }
+  .rail svg { width: 24px; height: 24px; }
+}
+/* Phone held sideways: menu on the left, video or text in the middle, caption and buttons on the right */
+@media (max-height: 520px) and (orientation: landscape) {
+  .reels { flex-direction: row; }
+  .fnav { order: -1; flex: none; flex-direction: column; width: 62px; margin: 6px 0 6px max(6px, env(safe-area-inset-left)); padding: 4px 0; border-radius: 22px; }
+  .fnav button { width: 100%; min-height: 0; font-size: .68rem; }
+  .fnav svg { width: 20px; height: 20px; }
+  .fnav .add svg { width: 24px; height: 24px; padding: 4px; }
+  .ftop { position: absolute; right: 14px; top: 2px; width: auto; gap: 10px; z-index: 1; }
+  .fbar { position: absolute; left: 76px; right: 10px; bottom: 0; width: auto; max-width: none; }
+  .rcard, .rcard.rclip { max-width: none; margin: 0; padding: 8px max(10px, env(safe-area-inset-right)) 10px 14px; grid-template-columns: minmax(0, 1fr) clamp(210px, 34vw, 300px); grid-template-rows: 1fr auto; gap: 8px 14px; }
+  .rmain { grid-row: 1 / 3; gap: 8px; }
+  .rfoot { grid-column: 2; grid-row: 1; max-height: 100%; }
+  .rail { grid-column: 2; grid-row: 2; align-self: end; flex-direction: row; gap: 0; }
+  .rail > * { flex: 1; width: auto; min-width: 44px; min-height: 50px; font-size: .7rem; }
+  .rail svg { width: 23px; height: 23px; }
+  .rhook { font-size: 1.25rem; }
+  .rbody, .rcap { font-size: .95rem; line-height: 1.4; }
+  .rcap { min-height: 2.8em; }
+  .rcard .opt { min-height: 44px; padding: 5px 12px; font-size: .92rem; line-height: 1.3; }
+  .rcard .opts { gap: 6px; }
+  .rstage { padding: 6px; }
+  .rstage svg { max-height: 38vh; }
+  .rend { grid-template-columns: minmax(0, 1fr); }
+  .fsheet { max-height: 94%; }
+}
