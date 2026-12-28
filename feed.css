@@ -33,7 +33,7 @@
 .ftop span { font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* One card per screen */
-.rscroll { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
+.rscroll { isolation: isolate; position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; scrollbar-width: none; }
 .rscroll::-webkit-scrollbar { display: none; }
 .rscroll:focus { outline: none; }
 .rcard { position: relative; min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; max-width: 520px; margin: 0 auto; padding: 8px 6px 14px 18px; display: grid; grid-template-columns: minmax(0, 1fr) 60px; grid-template-rows: 1fr auto; gap: 14px 8px; }
@@ -103,8 +103,8 @@
 .rend .rmain { text-align: center; }
 
 /* Panel that slides up from the bottom */
-.fscrim { position: absolute; inset: 0; z-index: 2; background: rgba(10, 20, 17, .5); display: flex; align-items: flex-end; justify-content: center; }
-.fsheet { width: 100%; max-width: 520px; max-height: 82%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 22px 22px 0 0; padding: 8px 18px 22px; display: flex; flex-direction: column; gap: 10px; }
+.fscrim { position: absolute; inset: 0; z-index: 20; background: rgba(10, 20, 17, .5); display: flex; align-items: flex-end; justify-content: center; }
+.fsheet { width: 100%; max-width: 520px; max-height: 82%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
 .fx .fsheet { animation: slidein .22s ease-out; }
 .fhead { display: flex; align-items: center; justify-content: space-between; }
 .fhead h2 { font-family: var(--font-display); font-size: 1.3rem; }
