@@ -23,10 +23,10 @@ function share(list) { return list.length ? list.filter(isDone).length / list.le
 function progressAll() { return share(allLevels()); }
 function lessonList(title, list, names, back) {
   clear(); topbar("", back); tabs("levels"); app.appendChild(el("h1", null, title));
-  var top = el("div", "bigorb"); top.appendChild(orb(share(list), trailIcon(title), 112)); app.appendChild(top);
+  var top = el("div", "bigorb"); top.appendChild(orb(share(list), trailIcon(title), 112)); app.appendChild(top); var sh = el("div", "card"); app.appendChild(sh);
   list.forEach(function (L, i) {
     var b = btn("", "level", function () { introBack = function () { lessonList(title, list, names, back); }; intro(L.id); });
-    b.appendChild(orb(isDone(L) ? 1 : 0, null, 28)); b.appendChild(el("span", "ltxt", names ? names[i] : L.t)); if (isDone(L)) b.appendChild(starsEl(S.lv[L.id].stars)); app.appendChild(b);
+    b.appendChild(orb(isDone(L) ? 1 : 0, null, 28)); b.appendChild(el("span", "ltxt", names ? names[i] : L.t)); if (isDone(L)) b.appendChild(starsEl(S.lv[L.id].stars)); sh.appendChild(b);
   });
 }
 var introBack = null;
@@ -35,7 +35,8 @@ function levelsScreen() {
   if ((S.log[today()] || 0) >= 1 && S.chest !== today()) { var ch = btn("", "back chestbtn", chestScreen); ch.setAttribute("aria-label", "Today's chest"); ch.appendChild(icon("star")); app.firstChild.appendChild(ch); }
   var list = CHAPTERS.filter(function (C) { return (C.levels || []).length; }), box = el("div", "trail"), W = Math.min(app.clientWidth - 32, 520), step = 98, n = list.length, nl = nextLevel();
   function X(i) { return 50 + (W * .13) * (1 + Math.sin(i * 1.15 - .6)); }
-  function Y(i) { return 44 + i * step; }
+  var gap = 0, G = [], last = null; list.forEach(function (C) { var name = C.track || (last ? "Going deeper" : "Start"); if (name !== last) { gap += 44; G.push([name, gap]); last = name; } C._y = gap; });
+  function Y(i) { return 44 + i * step + list[i]._y; }
   var track = "", went = "";
   for (var i = 0; i < n - 1; i++) {
     var m = (Y(i) + Y(i + 1)) / 2, d = "M" + X(i).toFixed(1) + " " + Y(i) + "C" + X(i).toFixed(1) + " " + m + " " + X(i + 1).toFixed(1) + " " + m + " " + X(i + 1).toFixed(1) + " " + Y(i + 1), p = share(list[i].levels);
@@ -48,6 +49,7 @@ function levelsScreen() {
     b.style.top = Y(k) - 36 + "px"; b.style.left = X(k) - 36 + "px"; b.setAttribute("aria-label", C.title + ", " + Math.round(p * 100) + "% done");
     b.appendChild(orb(p, trailIcon(C.title), 64)); b.appendChild(el("strong", null, C.title)); box.appendChild(b);
   });
+  list.forEach(function (C, k) { if (k && list[k - 1]._y === C._y) return; var h = el("h2", "gname tname", G.filter(function (g) { return g[1] === C._y; })[0][0]); h.style.top = Y(k) - 76 + "px"; box.appendChild(h); });
   app.appendChild(box);
 }
 /* The last seven days as a curve of thin lines. Today is solid black, with how much you did on top. */

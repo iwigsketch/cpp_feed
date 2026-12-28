@@ -30,7 +30,13 @@ function longScreen() {
   var has = {}; LONG.forEach(function (v) { has[v.c] = (has[v.c] || 0) + 1; if (v.l === "fr") has.fr = (has.fr || 0) + 1; });
   var cats = [["cpp", "C++"], ["code", "Coding"], ["ai", "AI"], ["api", "APIs"], ["sec", "Security"], ["py", "Python"], ["algo", "Algorithms"], ["web", "Web"], ["game", "Game dev"], ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]].filter(function (c) { return has[c[0]] > 2; }).concat(SERIES.map(function (s) { return ["s:" + s.name, "Series: " + s.name]; }), [["all", "All"], ["save", "Watch later"]]);
   var pick = document.createElement("select"); pick.id = "longpick"; pick.className = "clipin"; pick.setAttribute("aria-label", "Topic");
-  cats.forEach(function (c) { var o = el("option", null, c[1]); o.value = c[0]; o.selected = c[0] === longCat; pick.appendChild(o); });
+  function put(name, ids) {
+    var found = cats.filter(function (c) { return ids.indexOf(c[0]) >= 0; }); if (!found.length) return;
+    var g = document.createElement("optgroup"); g.label = name;
+    found.forEach(function (c) { var o = el("option", null, c[1]); o.value = c[0]; o.selected = c[0] === longCat; g.appendChild(o); }); pick.appendChild(g);
+  }
+  var used = []; TOPIC_GROUPS.forEach(function (G) { put(G[0], G[1]); used = used.concat(G[1]); });
+  put("More", cats.map(function (c) { return c[0]; }).filter(function (id) { return used.indexOf(id) < 0; }));
   pick.addEventListener("change", function () { longCat = pick.value; longMore = 12; longScreen(); }); app.appendChild(pick);
   var ser = SERIES.filter(function (s) { return "s:" + s.name === longCat; })[0];
   var list = ser ? ser.videos : longCat === "save" ? every.filter(function (v) { return (mine[v.v] || {}).save; }) : LONG.filter(function (v) { return longCat === "all" || (longCat === "fr" ? v.l === "fr" : v.c === longCat); });
@@ -38,7 +44,7 @@ function longScreen() {
   list.slice(0, ser ? 99 : longMore).forEach(function (v) { c.appendChild(longRow(v)); });
   if (!list.length) c.appendChild(el("p", "muted", longCat === "save" ? "Nothing saved. Open a video and tap Watch later." : LONG.length ? "No videos here yet." : "The list could not be loaded. Check your connection and open this page again."));
   app.appendChild(c);
-  if (!ser && list.length > longMore) app.appendChild(btn("Show more", "btn ghost", function () { var y = window.scrollY; longMore += 12; longScreen(); window.scrollTo(0, y); }));
+  if (!ser && list.length > longMore) c.appendChild(btn("Show more", "btn ghost", function () { var y = window.scrollY; longMore += 12; longScreen(); window.scrollTo(0, y); }));
 }
 function longOpen() { longCat = "cpp"; longMore = 12; LIBRARY.then(longScreen); }
 function longWatch(v) {

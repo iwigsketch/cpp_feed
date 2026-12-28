@@ -169,8 +169,8 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=17">
-<link rel="stylesheet" href="theme.css?v=17">
+<link rel="stylesheet" href="feed.css?v=18">
+<link rel="stylesheet" href="theme.css?v=18">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=17"></script>
+<script src="essentials.js?v=18"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -587,15 +587,18 @@ function home() {
   var all = allLevels(), n = all.filter(isDone).length, deck = el("div", "deck"), c = el("div", "pass"), low = el("div"), num = el("div", "num", String(n)), bar = el("div", "bar"), fill = el("span");
   c.appendChild(el("span", "rank", rank()[1])); num.appendChild(el("small", null, "/ " + all.length + " levels")); low.appendChild(num); bar.appendChild(fill); low.appendChild(bar); c.appendChild(low); deck.appendChild(c); app.appendChild(deck);
   setTimeout(function () { fill.style.width = 100 * n / all.length + "%"; }, 60);
-  var sh = el("div", "sheet"), g = el("div", "dials"); sh.appendChild(g); app.appendChild(sh);
+  var sh = el("div", "sheet"), g; app.appendChild(sh);
+  function set(name) { sh.appendChild(el("h2", "gname", name)); g = el("div", "dials"); sh.appendChild(g); }
   function dial(ic, text, fn) { var b = btn("", "dial", fn), i = document.createElement("i"); i.appendChild(icon(ic)); b.appendChild(i); b.appendChild(el("strong", null, text)); g.appendChild(b); }
+  set("Relax");
   dial("play", "Lazy feed", function () { openReels("all"); });
   dial("film", "Videos", function () { longOpen(); });
-  dial("list", "Levels", function () { levelsScreen(); });
-  dial("cards", "Practice", function () { if (dueIds().length) startReview(); else startFeed(); });
-  dial("check", "Topics", function () { topicsScreen(); });
   dial("ear", "Listen", passiveScreen);
   dial("book", "Read", libScreen);
+  set("Learn");
+  dial("list", "Levels", function () { levelsScreen(); });
+  dial("check", "Topics", function () { topicsScreen(); });
+  dial("cards", "Practice", function () { if (dueIds().length) startReview(); else startFeed(); });
   if (window.CAN_EMBED) dial("cap", "Course", courseScreen); else dial("chat", "Ask", askScreen);
 }
 function moreScreen() {
@@ -1320,11 +1323,11 @@ setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=17"></script>
-<script src="glass.js?v=17"></script>
-<script src="feed.js?v=17"></script>
-<script src="videos.js?v=17"></script>
-<script src="long.js?v=17"></script>
-<script src="progress.js?v=17"></script>
+<script src="trail.js?v=18"></script>
+<script src="glass.js?v=18"></script>
+<script src="feed.js?v=18"></script>
+<script src="videos.js?v=18"></script>
+<script src="long.js?v=18"></script>
+<script src="progress.js?v=18"></script>
 </body>
 </html>

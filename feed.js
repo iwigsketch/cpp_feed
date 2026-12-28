@@ -112,17 +112,19 @@ function openSheet(title, fill) {
   sc.addEventListener("click", function (e) { if (e.target === sc) closeSheet(); });
   sc.appendChild(sh); document.getElementById("reels").appendChild(sc); h.focus();
 }
+/* The same groups are used in the feed's Topics panel and on the Long videos page. */
+var TOPIC_GROUPS = [["Code", ["cpp", "py", "web", "code", "api", "algo"]], ["Create", ["gfx", "game"]], ["Discover", ["ai", "sec", "math", "sci", "news"]]];
 function topicSheet() {
   openSheet("Topics", function (sh) {
-    var own = { clip: 1, YouTube: 1, TikTok: 1, Instagram: 1, vid: 1 };
-    [false, true].forEach(function (src) {
+    [["", ["all", "clip", "vid", "fr"]]].concat(TOPIC_GROUPS, [["From", ["YouTube", "TikTok", "Instagram"]]]).forEach(function (G) {
       var g = el("div", "chips");
-      REEL_CATS.forEach(function (x) {
-        if (x[0] === "saved" || !!own[x[0]] !== src || !reelPool(x[0]).length) return;
-        var b = btn(x[0] === "all" ? "Everything" : x[1].replace("▶ ", ""), "chip" + (x[0] === reelsCat ? " on" : ""), function () { openReels(x[0]); });
-        b.setAttribute("aria-pressed", x[0] === reelsCat ? "true" : "false"); g.appendChild(b);
+      G[1].forEach(function (id) {
+        var x = REEL_CATS.filter(function (c) { return c[0] === id; })[0]; if (!x || !reelPool(id).length) return;
+        var b = btn(id === "all" ? "Everything" : x[1].replace("▶ ", ""), "chip" + (id === reelsCat ? " on" : ""), function () { openReels(id); });
+        b.setAttribute("aria-pressed", id === reelsCat ? "true" : "false"); g.appendChild(b);
       });
-      sh.appendChild(g);
+      if (!g.firstChild) return;
+      if (G[0]) sh.appendChild(el("h3", "gname", G[0])); sh.appendChild(g);
     });
   });
 }
