@@ -166,9 +166,11 @@
 {"v": "mWUjGaduj4o", "t": "Making A Chromatic Aberration Shader", "c": "gfx", "by": "Acerola", "h": "Acerola_t", "d": "2023-02-20", "l": "en"},
 {"v": "RnwPPHGMowI", "t": "Making A Vignette Shader", "c": "gfx", "by": "Acerola", "h": "Acerola_t", "d": "2023-02-15", "l": "en"},
 {"v": "6V-eRPPLSy0", "t": "how big is a yottabyte?", "c": "news", "by": "Fireship", "h": "Fireship", "d": "2023-02-10", "l": "en"},
-{"v": "6hWP5Ini_Vk", "t": "Mon déguisement d'appli TIKTOK pour halloween", "c": "code", "by": "cocadmin", "h": "cocadmin", "d": "2021-11-05", "l": "fr"}
+{"v": "6hWP5Ini_Vk", "t": "Mon déguisement d'appli TIKTOK pour halloween", "c": "code", "by": "cocadmin", "h": "cocadmin", "d": "2021-11-05", "l": "fr"},
+{"v": "mMXyMcAJVXU", "t": "Rule of Three [C++ Shorts Lesson 40]", "c": "cpp", "by": "Mike Shah", "h": "MikeShah", "d": "", "l": "en"}
 ],
 "long": [
+{"v": "Vlj1gT0pB-8", "t": "C++ Weekly - Ep 565 - What Are Expression Templates?", "c": "cpp", "by": "C++ Weekly With Jason Turner", "h": "cppweekly", "d": "2026-12-28", "l": "en"},
 {"v": "FDjXUP6Am1M", "t": "The Latency Slippage: Understanding the Hidden Costs of Caching for Low Latency C++…", "c": "cpp", "by": "CppCon", "h": "CppCon", "d": "2026-12-28", "l": "en"},
 {"v": "6dutPp422mE", "t": "Top 6 AI Agent Design Patterns", "c": "ai", "by": "ByteByteGo", "h": "ByteByteGo", "d": "2026-12-26", "l": "en"},
 {"v": "GpaUOofc1YM", "t": "CUDA Tile C++: Practical Automatic Parallelization for the GPU", "c": "cpp", "by": "CppCon", "h": "CppCon", "d": "2026-12-25", "l": "en"},
