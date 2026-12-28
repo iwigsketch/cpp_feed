@@ -161,13 +161,17 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=3">
+<link rel="stylesheet" href="feed.css?v=4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="C++ feed">
+<link rel="apple-touch-icon" href="icon.png">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=3"></script>
+<script src="essentials.js?v=4"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -588,7 +592,7 @@ function home() {
 
   var lz = el("div", "card");
   lz.appendChild(el("h2", null, "Lazy day feed"));
-  lz.appendChild(el("p", "muted small", "Swipe through real short videos, animated explainers and quick cards on C++, AI, APIs, coding and security. You can add your own videos too. It ends after 15 cards on purpose."));
+  lz.appendChild(el("p", "muted small", "Swipe through real short videos, animated explainers and quick cards on C++, AI, APIs, coding and security. You can add your own videos too."));
   lz.appendChild(btn("Open the lazy day feed", "btn", function () { openReels("all"); }));
   app.appendChild(lz);
 
@@ -1189,7 +1193,6 @@ function finish(G) {
 /* ================= Lazy day feed (reels-style cards) ================= */
 var REEL_CATS = [["all", "All"], ["vid", "▶ Animated"], ["cpp", "C++"], ["ai", "AI"], ["api", "APIs"], ["code", "Coding"], ["sec", "Security"], ["saved", "Saved"]];
 var REEL_NAME = { cpp: "C++", ai: "AI", api: "APIs", code: "Coding", sec: "Security" };
-var REEL_BATCH = 15;
 /* Each card: id, c (category), h (hook or question), b (short text), code (optional). Quiz cards also have opts, a (index of the right option) and why. */
 var REELS = [
   /* C++ */
@@ -1468,7 +1471,7 @@ function reelPlayer(c, r) {
   var cap = el("p", "rcap"), prog = el("div", "rprog"), segs = [];
   for (var k = 0; k < n; k++) { var s = el("span"); segs.push(s); prog.appendChild(s); }
   var pb = btn("", "chip", function () { toggle(); });
-  function show(j) { i = j; stage.innerHTML = r.v[j].svg; cap.textContent = r.v[j].cap; segs.forEach(function (x, q) { x.className = q <= j ? "on" : ""; }); }
+  function show(j) { i = j; if (window.feedBar) feedBar(c, (j + 1) / n); stage.innerHTML = r.v[j].svg; cap.textContent = r.v[j].cap; segs.forEach(function (x, q) { x.className = q <= j ? "on" : ""; }); }
   function label() { pb.textContent = timer ? "⏸ Pause" : auto ? "▶ Play" : "Next step ›"; }
   function halt() { if (timer) { clearInterval(timer); timer = null; } label(); }
   function tick() { if (!document.body.contains(wrap)) { halt(); return; } show((i + 1) % n); }
@@ -1489,7 +1492,7 @@ document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="feed.js?v=3"></script>
-<script src="videos.js?v=3"></script>
+<script src="feed.js?v=4"></script>
+<script src="videos.js?v=4"></script>
 </body>
 </html>

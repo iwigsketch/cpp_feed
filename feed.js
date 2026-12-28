@@ -9,12 +9,14 @@ var IC = {
   grid: "M4 4h6.500v6.500H4zM13.500 4H20v6.500h-6.500zM4 13.500h6.500V20H4zM13.500 13.500H20V20h-6.500z",
   plus: "M12 4v16M4 12h16",
   play: "M7 4.500v15l12-7.500z",
-  x: "M5 5l14 14M19 5L5 19"
+  x: "M5 5l14 14M19 5L5 19",
+  mute: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5",
+  sound: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"
 };
 function icon(n) { var s = document.createElement("span"); s.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; return s.firstChild; }
 function iconBtn(n, text, cls, fn) { var b = btn("", cls || "plain", fn); b.appendChild(icon(n)); if (text) b.appendChild(el("span", null, text)); return b; }
 var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", mine: "ME" };
-var reelsObs = null, reelsKey = null, reelsCat = "all";
+var reelsObs = null, reelsKey = null, reelsCat = "all", feedCur = null;
 
 function reelInit() {
   if (!S.reel || typeof S.reel !== "object") S.reel = {};
@@ -25,22 +27,36 @@ function reelPool(cat) {
   var R = reelInit();
   return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : r.c === cat; });
 }
-function reelPick(cat) {
-  var R = reelInit(), pool = reelPool(cat);
-  if (cat === "saved") return pool;
-  /* Unseen cards first, then a random mix, so the feed stays fresh. Animated cards get a small head start. */
-  pool.forEach(function (r) { r.j = (R.seen[r.id] || 0) + Math.random() * 0.9 - (r.v || r.clip ? 0.25 : 0) - (r.mine && cat === "clip" ? 1000 : 0); });
-  pool.sort(function (a, b) { return a.j - b.j; });
-  if (cat === "clip") return pool;
-  if (cat !== "all") return pool.slice(0, REEL_BATCH);
-  /* Main feed: a real video, then a card, then a video, and so on. */
-  var clips = pool.filter(function (r) { return r.clip; }), rest = pool.filter(function (r) { return !r.clip; }), mix = [];
-  while (mix.length < REEL_BATCH && (clips.length || rest.length)) mix.push((mix.length % 2 === 0 && clips.length ? clips : rest.length ? rest : clips).shift());
-  return mix;
+/* An endless supply: every card once, least seen first, then shuffled again. */
+function feedBag(pool, mineFirst) {
+  var R = reelInit(), q = [], last = null;
+  return function () {
+    if (!q.length) {
+      q = pool.filter(function (r) { return !(CAN_EMBED && R.bad && R.bad[r.id]); });
+      if (!q.length) q = pool.slice();
+      q.forEach(function (r) { r.j = (R.seen[r.id] || 0) + Math.random() * 0.9 - (r.mine && mineFirst ? 1000 : 0); });
+      q.sort(function (a, b) { return a.j - b.j; });
+      if (q.length > 1 && q[0].id === last) q.push(q.shift());
+      mineFirst = false;
+    }
+    last = q[0].id; return q.shift();
+  };
+}
+/* Main feed: two videos, then a card. Where videos cannot play (inside Claude), one of each. */
+function feedStream(cat) {
+  var pool = reelPool(cat), k = 0;
+  if (cat !== "all") return feedBag(pool, cat === "clip");
+  var clip = feedBag(pool.filter(function (r) { return r.clip; })), rest = feedBag(pool.filter(function (r) { return !r.clip; })), every = CAN_EMBED ? 3 : 2;
+  return function () { return ++k % every === 0 ? rest() : clip(); };
+}
+/* The thin line above the bottom bar follows the video or animation. */
+function feedBar(card, part) {
+  var i = document.querySelector("#reels .fbar i");
+  if (i && card === feedCur) i.style.width = Math.max(0, Math.min(1, part || 0)) * 100 + "%";
 }
 function closeReels() {
   var o = document.getElementById("reels"); if (o && o.parentNode) o.parentNode.removeChild(o);
-  document.body.style.overflow = "";
+  document.body.style.overflow = ""; if (feedCur && feedCur._stop) feedCur._stop(); feedCur = null;
   if (reelsKey) { document.removeEventListener("keydown", reelsKey); reelsKey = null; }
   if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }
   save(); home();
@@ -54,10 +70,11 @@ function reelNext(card) {
 /* Panel from the bottom: topics, links, add a video. */
 function closeSheet() {
   var s = document.querySelector("#reels .fscrim"); if (!s) return false;
-  s.parentNode.removeChild(s); if (s._back && document.body.contains(s._back)) s._back.focus({ preventScroll: true }); return true;
+  s.parentNode.removeChild(s); if (s._back && document.body.contains(s._back)) s._back.focus({ preventScroll: true });
+  if (feedCur && feedCur._play) feedCur._play(); return true;
 }
 function openSheet(title, fill) {
-  closeSheet();
+  closeSheet(); if (feedCur && feedCur._stop) feedCur._stop();
   var sc = el("div", "fscrim"), sh = el("div", "fsheet"), hd = el("div", "fhead"), h = el("h2", null, title);
   sc._back = document.activeElement;
   sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", title);
@@ -129,6 +146,13 @@ function reelCard(r, i) {
   }), st = el("span"); sv.appendChild(st);
   function mark() { var on = !!R.saved[r.id]; sv.className = on ? "on" : ""; st.textContent = on ? "Saved" : "Save"; sv.setAttribute("aria-pressed", on ? "true" : "false"); }
   mark(); rail.appendChild(sv);
+  c._mark = function () { mark(); if (snd) snd._set(); };
+  var snd = null;
+  if (c._sound) {
+    snd = iconBtn("mute", "", "", function () { R.sound = soundBlocked || !R.sound; soundBlocked = false; save(); snd._set(); c._sound(R.sound); });
+    snd._set = function () { snd.innerHTML = ""; snd.appendChild(icon(R.sound && !soundBlocked ? "sound" : "mute")); snd.appendChild(el("span", null, R.sound && !soundBlocked ? "Sound on" : "Sound")); snd.setAttribute("aria-pressed", R.sound && !soundBlocked ? "true" : "false"); };
+    snd._set(); rail.appendChild(snd);
+  }
   if (LINKS[r.id]) rail.appendChild(iconBtn("book", LINKS[r.id].length > 1 ? LINKS[r.id].length + " links" : "1 link", "plain", function () { linkSheet(r); }));
   if (v) { var a = document.createElement("a"); a.href = v.open; a.target = "_blank"; a.rel = "noopener noreferrer"; a.appendChild(icon("out")); a.appendChild(el("span", null, "Open")); a.setAttribute("aria-label", "Open in " + v.site); rail.appendChild(a); }
   if (r.mine) rail.appendChild(iconBtn("bin", "Remove", "plain", function () { R.mine = R.mine.filter(function (x) { return x.id !== r.id; }); delete R.saved[r.id]; save(); openReels(reelsCat); }));
@@ -145,38 +169,47 @@ function openReels(cat) {
     document.addEventListener("keydown", reelsKey);
   }
   if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }
-  o.innerHTML = "";
-  var list = reelPick(cat), n = list.length;
+  /* Keep the scrolling area when switching topic, so the video player and its sound survive. */
+  var sc = o.querySelector(".rscroll"), cards = function () { return sc.querySelectorAll(".rcard"); };
+  Array.prototype.slice.call(o.children).forEach(function (x) { if (x !== sc) o.removeChild(x); });
+  if (sc) { Array.prototype.slice.call(cards()).forEach(function (x) { sc.removeChild(x); }); sc.scrollTop = 0; }
+  else { sc = el("div", "rscroll"); sc.tabIndex = 0; sc.setAttribute("aria-label", "Cards. Scroll or use the arrow keys."); o.appendChild(sc); }
+  function put(x) { sc.insertBefore(x, sc.querySelector(".ytlayer")); if (reelsObs) reelsObs.observe(x); }
+  if (feedCur && feedCur._stop) feedCur._stop(); feedCur = null;
+  var n = reelPool(cat).length, endless = n > 0 && cat !== "saved";
   var name = cat === "all" ? "Lazy day" : REEL_CATS.filter(function (x) { return x[0] === cat; })[0][1].replace("▶ ", "");
-  var top = el("div", "ftop"), count = el("span"); top.appendChild(el("strong", null, name)); top.appendChild(count); o.appendChild(top);
-  var sc = el("div", "rscroll"); sc.tabIndex = 0; sc.setAttribute("aria-label", "Cards. Scroll or use the arrow keys."); o.appendChild(sc);
-  list.forEach(function (r, i) { sc.appendChild(reelCard(r, i)); });
+  var count = el("span");
+  if (!endless) { var top = el("div", "ftop"); top.appendChild(el("strong", null, name)); top.appendChild(count); o.insertBefore(top, sc); }
+  var next = endless ? feedStream(cat) : null, made = 0;
+  function more(k) { while (k-- > 0) put(reelCard(next(), made++)); }
+  if (endless) more(8);
+  else reelPool(cat).forEach(function (r) { put(reelCard(r, made++)); });
 
-  var end = el("section", "rcard rend"), em = el("div", "rmain"); end.appendChild(em);
-  em.appendChild(el("h2", "rhook", !n ? "Nothing here yet" : cat === "saved" ? "That is all your saved cards" : "That is the end of this batch"));
-  em.appendChild(el("p", "rbody", !n ? "Tap the heart on any card and it will wait for you here." : "Stopping is the point. Stand up, drink some water, look out of a window. The cards will be here later."));
-  if (!n) em.appendChild(btn("Browse the feed", "btn", function () { openReels("all"); }));
-  else {
-    em.appendChild(btn("Close the feed", "btn", closeReels));
-    if (cat === "clip") em.appendChild(btn("Add your own video", "btn ghost", addSheet));
-    else if (cat !== "saved") em.appendChild(btn(REEL_BATCH + " more cards", "btn ghost", function () { openReels(cat); }));
+  if (!endless) {
+    var end = el("section", "rcard rend"), em = el("div", "rmain"); end.appendChild(em);
+    em.appendChild(el("h2", "rhook", n ? "That is all your saved cards" : "Nothing here yet"));
+    if (!n) em.appendChild(el("p", "rbody", "Tap the heart on any card and it will wait for you here."));
+    em.appendChild(btn("Back to the feed", "btn", function () { openReels("all"); }));
+    put(end);
   }
-  sc.appendChild(end);
 
   var bar = el("div", "fbar"), fill = el("i"); bar.appendChild(fill); o.appendChild(bar);
   var nav = document.createElement("nav"); nav.className = "fnav"; nav.setAttribute("aria-label", "Feed");
-  [["home", "Home", closeReels], ["grid", "Topics", topicSheet, cat !== "clip" && cat !== "saved"], ["plus", "Add", addSheet], ["play", "Videos", function () { openReels("clip"); }, cat === "clip"], ["heart", "Saved", function () { openReels("saved"); }, cat === "saved"]].forEach(function (x) {
+  [["home", "Home", closeReels], ["grid", cat === "all" || cat === "clip" || cat === "saved" ? "Topics" : name, topicSheet, cat !== "clip" && cat !== "saved"], ["plus", "Add", addSheet], ["play", "Videos", function () { openReels("clip"); }, cat === "clip"], ["heart", "Saved", function () { openReels("saved"); }, cat === "saved"]].forEach(function (x) {
     var b = iconBtn(x[0], x[1], x[0] === "plus" ? "add" : "plain", x[2]); if (x[3]) b.setAttribute("aria-current", "true"); nav.appendChild(b);
   });
   o.appendChild(nav);
 
   function at(card) {
-    var k = Array.prototype.indexOf.call(sc.children, card);
+    var all = cards(), k = Array.prototype.indexOf.call(all, card);
+    feedCur = card; feedBar(card, 0);
     if (card.dataset.c) o.dataset.c = card.dataset.c;
-    count.textContent = n ? (k < n ? k + 1 + " of " + n : "Done") : "";
-    fill.style.width = n ? Math.min(100, 100 * (k + 1) / n) + "%" : "0";
+    o.classList.toggle("film", card.classList.contains("rclip"));
+    if (card._mark) card._mark();
+    if (!endless) count.textContent = k < n ? k + 1 + " of " + n : "";
+    if (endless && k > all.length - 5) more(6);
   }
-  at(sc.firstChild);
+  at(cards()[0]);
   if (window.IntersectionObserver) {
     reelsObs = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
@@ -184,11 +217,11 @@ function openReels(cat) {
         if (e.isIntersecting) {
           at(t);
           if (id && !t.dataset.seen) { t.dataset.seen = "1"; R.seen[id] = (R.seen[id] || 0) + 1; save(); }
-          if (t._play) t._play();
+          if (t._play && !o.querySelector(".fscrim")) t._play();
         } else if (t._stop) t._stop();
       });
-    }, { root: sc, threshold: 0.5 });
-    Array.prototype.forEach.call(sc.children, function (x) { reelsObs.observe(x); });
+    }, { root: sc, threshold: 0.6 });
+    Array.prototype.forEach.call(cards(), function (x) { reelsObs.observe(x); });
   }
   sc.focus();
 }

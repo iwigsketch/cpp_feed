@@ -11,7 +11,35 @@ var CLIPS = [
   { id: "y7", c: "api", h: "What is a REST API? A real-life example", u: "https://www.youtube.com/shorts/czu0dNhLkDQ", n: "1 min" },
   { id: "y8", c: "api", h: "API methods and status codes in 60 seconds", u: "https://www.youtube.com/shorts/OHh9XTS6dmc", n: "1 min" },
   { id: "y9", c: "sec", h: "API security best practices in 60 seconds", u: "https://www.youtube.com/shorts/EsQKixFYgsA", n: "1 min" },
-  { id: "y10", c: "sec", h: "Cybersecurity explained in 60 seconds", u: "https://www.youtube.com/shorts/Zg2MtSoqMXE", n: "1 min" }
+  { id: "y10", c: "sec", h: "Cybersecurity explained in 60 seconds", u: "https://www.youtube.com/shorts/Zg2MtSoqMXE", n: "1 min" },
+  { id: "y11", c: "cpp", h: "Virtual functions, explained on a call", u: "https://www.youtube.com/shorts/-tgVgxvbmq8", n: "Short" },
+  { id: "y12", c: "cpp", h: "Runtime polymorphism in C++", u: "https://www.youtube.com/shorts/WEAwSum-zhw", n: "Short" },
+  { id: "y13", c: "cpp", h: "Virtual inheritance and the diamond problem", u: "https://www.youtube.com/shorts/8xLd7v3RDuU", n: "Short" },
+  { id: "y14", c: "ai", h: "What is an LLM?", u: "https://www.youtube.com/shorts/6Hjge2pWlqE", n: "Short" },
+  { id: "y15", c: "ai", h: "LLMs explained fast", u: "https://www.youtube.com/shorts/U51-tAYREQE", n: "Short" },
+  { id: "y16", c: "ai", h: "LLM model vs inference engine", u: "https://www.youtube.com/shorts/jnxd-KALn8E", n: "Short" },
+  { id: "y17", c: "ai", h: "RAG for AI agents, made simple", u: "https://www.youtube.com/shorts/8kKgZbvDaSI", n: "Short" },
+  { id: "y18", c: "ai", h: "RAG with a company policy example", u: "https://www.youtube.com/shorts/9rTUTbSjOyY", n: "Short" },
+  { id: "y19", c: "ai", h: "How ChatGPT finds up-to-date answers", u: "https://www.youtube.com/shorts/45DOdywAE_o", n: "Short" },
+  { id: "y20", c: "ai", h: "The simplest RAG explanation", u: "https://www.youtube.com/shorts/qxr7ovnDBHg", n: "Short" },
+  { id: "y21", c: "code", h: "Big O notation in 60 seconds", u: "https://www.youtube.com/shorts/fSjEVZyNojU", n: "Short" },
+  { id: "y22", c: "code", h: "Big O notation for beginners", u: "https://www.youtube.com/shorts/TRX-Me68YCw", n: "Short" },
+  { id: "y23", c: "code", h: "Big O with examples", u: "https://www.youtube.com/shorts/Z_sGZEy8Pt8", n: "Short" },
+  { id: "y24", c: "code", h: "Stack vs queue, explained visually", u: "https://www.youtube.com/shorts/UVdvEdW6wPQ", n: "Short" },
+  { id: "y25", c: "code", h: "Stack vs queue in 25 seconds", u: "https://www.youtube.com/shorts/8tBPTs5GkF4", n: "Short" },
+  { id: "y26", c: "code", h: "Git explained in 60 seconds", u: "https://www.youtube.com/shorts/KtBBQxMkDGs", n: "Short" },
+  { id: "y27", c: "code", h: "Git fetch vs pull vs merge", u: "https://www.youtube.com/shorts/OMutVY3Q0YQ", n: "Short" },
+  { id: "y28", c: "code", h: "Git vs GitHub: not the same thing", u: "https://www.youtube.com/shorts/OjePyjHxJF0", n: "Short" },
+  { id: "y29", c: "code", h: "GitHub commands in 60 seconds", u: "https://www.youtube.com/shorts/AaEw4rpKh4Y", n: "Short" },
+  { id: "y30", c: "code", h: "Git init, add, commit and push", u: "https://www.youtube.com/shorts/ezzDSACydeY", n: "Short" },
+  { id: "y31", c: "code", h: "Git basics with ThePrimeagen", u: "https://www.youtube.com/shorts/KjusL9BBZ7U", n: "Short" },
+  { id: "y32", c: "code", h: "The basics of Git with Beau Carnes", u: "https://www.youtube.com/shorts/ZldNCx4AvEM", n: "Short" },
+  { id: "y33", c: "sec", h: "How breaches actually happen", u: "https://www.youtube.com/shorts/thvUdVqqn50", n: "Short" },
+  { id: "y34", c: "sec", h: "Injection attacks explained", u: "https://www.youtube.com/shorts/_OTJGipxo4k", n: "Short" },
+  { id: "y35", c: "sec", h: "How SQL injection works in 50 seconds", u: "https://www.youtube.com/shorts/OYF4JrKFd6s", n: "Short" },
+  { id: "y36", c: "sec", h: "SQL injection hacker gets roasted", u: "https://www.youtube.com/shorts/1Vepz1K077A", n: "Short" },
+  { id: "y37", c: "sec", h: "What are SQL injection and XSS?", u: "https://www.youtube.com/shorts/bb_qcTNQKPg", n: "Short" },
+  { id: "y38", c: "sec", h: "Is SQL injection still a threat?", u: "https://www.youtube.com/shorts/3WrLt0faGrM", n: "Short" }
 ];
 CLIPS.forEach(function (x) { x.clip = true; REELS.push(x); });
 REEL_CATS.splice(1, 0, ["clip", "Videos"]);
@@ -28,11 +56,11 @@ function clipParse(text) {
     var id = m ? m[1] : u.searchParams.get("v");
     if (!/^[\w-]{11}$/.test(id || "")) return null;
     var tall = u.pathname.indexOf("/shorts/") === 0;
-    return { site: "YouTube", tall: tall, open: "https://www.youtube.com/" + (tall ? "shorts/" : "watch?v=") + id, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", play: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&playsinline=1" };
+    return { site: "YouTube", id: id, tall: tall, open: "https://www.youtube.com/" + (tall ? "shorts/" : "watch?v=") + id, thumb: "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", play: "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1&origin=" + encodeURIComponent(location.origin) };
   }
   if (/(^|\.)tiktok\.com$/.test(h)) {
     m = /\/(?:video|player\/v1)\/(\d{8,})/.exec(u.pathname);
-    return { site: "TikTok", tall: true, open: "https://" + u.hostname + u.pathname, play: m ? "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1&rel=0&description=1" : null };
+    return { site: "TikTok", tall: true, open: "https://" + u.hostname + u.pathname, play: m ? "https://www.tiktok.com/player/v1/" + m[1] + "?autoplay=1&muted=1&loop=1&rel=0&description=0&music_info=0" : null };
   }
   if (h === "instagram.com") {
     m = /\/(?:reel|reels|p|tv)\/([\w-]+)/.exec(u.pathname);
@@ -44,26 +72,125 @@ function myClips() {
   var R = reelInit(); if (!R.mine) R.mine = [];
   return R.mine.map(function (x) { return { id: x.id, c: "mine", h: x.t, u: x.u, clip: true, mine: true }; });
 }
+/* Videos play by themselves when their card is on screen, like Reels. Phones only allow that without sound,
+   so the first one starts muted. After you tap Sound, the next ones keep it. */
+var soundBlocked = false;
+
+/* One YouTube player for the whole feed. It moves from card to card instead of being rebuilt,
+   so videos start faster and an iPhone does not forget that you turned the sound on. */
+var YTP = { layer: null, f: null, ok: false, cur: null, len: 0 };
+function ytSend(func, args) { if (YTP.f && YTP.f.contentWindow) YTP.f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); }
+function ytPlace() {
+  if (!YTP.cur || !YTP.layer) return;
+  var sc = YTP.layer.parentNode, a = sc.getBoundingClientRect(), b = YTP.cur.box.getBoundingClientRect(), s = YTP.layer.style;
+  s.left = b.left - a.left + "px"; s.top = b.top - a.top + sc.scrollTop + "px"; s.width = b.width + "px"; s.height = b.height + "px";
+}
+function ytHeard(e) {
+  if (!YTP.f || e.source !== YTP.f.contentWindow) return;
+  var d = e.data, x, cur = YTP.cur;
+  if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+  if (!d) return;
+  YTP.ok = true; if (!cur) return; x = d.info;
+  if (d.event === "onError") cur.on.fail();
+  else if (d.event === "onStateChange") cur.on.state(x);
+  else if (x && typeof x === "object") {
+    if (typeof x.playerState === "number") cur.on.state(x.playerState);
+    if (x.duration) YTP.len = x.duration;
+    if (x.currentTime != null && YTP.len) feedBar(cur.c, x.currentTime / YTP.len);
+  }
+}
+function ytShow(c, box, v, title, on) {
+  YTP.cur = { c: c, box: box, on: on }; YTP.len = 0;
+  if (!YTP.layer || !document.body.contains(YTP.layer)) {
+    YTP.layer = el("div", "ytlayer"); document.querySelector("#reels .rscroll").appendChild(YTP.layer); YTP.f = null; YTP.ok = false;
+  }
+  ytPlace(); YTP.layer.className = "ytlayer on";
+  if (YTP.f) { YTP.f.title = title; YTP.layer.className = "ytlayer on wait"; ytSend("loadVideoById", [v.id]); return; }
+  var f = YTP.f = document.createElement("iframe"), n = 0; f.title = title; f.src = v.play;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  YTP.layer.appendChild(f);
+  (function hello() {
+    if (YTP.f !== f || n++ > 60) return;
+    if (YTP.ok) { ytSend("addEventListener", ["onStateChange"]); ytSend("addEventListener", ["onError"]); return; }
+    if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "feed", channel: "widget" }), "*");
+    setTimeout(hello, 250);
+  })();
+}
+function ytHide(c) { if (YTP.cur && YTP.cur.c === c) { ytSend("pauseVideo"); YTP.cur = null; YTP.layer.className = "ytlayer"; } }
+window.addEventListener("message", ytHeard);
+window.addEventListener("resize", ytPlace);
+
 function clipBody(c, main, r, v) {
-  var box = el("div", "clip" + (v.tall ? " tall" : ""));
-  function poster() {
-    box.innerHTML = "";
-    var canPlay = CAN_EMBED && v.play, p;
-    if (canPlay) { p = btn("", "clipgo", play); p.setAttribute("aria-label", "Play: " + r.h); }
+  var box = el("div", "clip" + (v.tall ? " tall" : "")), R = reelInit(), yt = v.site === "YouTube", talks = v.site !== "Instagram";
+  var f = null, on = false, playing = false, held = false, muted = true, tried = 0, timers = [];
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function send(cmd) {
+    if (yt) ytSend(cmd);
+    else if (f && f.contentWindow && talks) f.contentWindow.postMessage({ type: cmd === "playVideo" ? "play" : cmd === "pauseVideo" ? "pause" : cmd, "x-tiktok-player": true }, "*");
+  }
+  function hands(x) { if (yt) { if (on && YTP.layer) YTP.layer.classList.toggle("hands", x); } else box.classList.toggle("hands", x); }
+  function poster(note) {
+    box.innerHTML = ""; box.classList.remove("hands");
+    var canPlay = CAN_EMBED && v.play && !note, p;
+    if (canPlay) { p = btn("", "clipgo", start); p.setAttribute("aria-label", "Play: " + r.h); }
     else { p = document.createElement("a"); p.className = "clipgo"; p.href = v.open; p.target = "_blank"; p.rel = "noopener noreferrer"; }
-    if (CAN_EMBED && v.thumb) { var im = document.createElement("img"); im.src = v.thumb; im.alt = ""; im.loading = "lazy"; im.onerror = function () { im.remove(); }; p.appendChild(im); }
+    if (CAN_EMBED && v.thumb) { var im = document.createElement("img"); im.src = v.thumb; im.alt = ""; im.onerror = function () { im.remove(); }; p.appendChild(im); }
     p.appendChild(icon("play"));
-    if (!canPlay) p.appendChild(el("span", null, "Opens " + v.site));
+    if (!canPlay) p.appendChild(el("span", null, note || "Opens " + v.site));
     box.appendChild(p);
   }
-  function play() {
-    var f = document.createElement("iframe"); f.title = r.h; f.src = v.play;
-    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
-    f.referrerPolicy = "strict-origin-when-cross-origin";
-    box.innerHTML = ""; box.appendChild(f);
+  function sound(x) { muted = !x; if (x) tried = Date.now(); send(x ? "unMute" : "mute"); }
+  function state(n) {
+    if (!on) return;
+    if (n === 1) {
+      if (yt) YTP.layer.classList.remove("wait");
+      if (!playing) { playing = true; hands(false); if (R.sound && !soundBlocked && muted) sound(true); }
+      held = false;
+    } else if (n === 0) { send("playVideo"); if (yt) ytSend("seekTo", [0, true]); }
+    else if (n === 2 && tried && Date.now() - tried < 1500) {
+      /* The phone paused the video because of the sound: go on without it, and let a tap reach the player's own sound button. */
+      tried = 0; soundBlocked = true; muted = true; send("mute"); send("playVideo"); hands(true); if (c._mark) c._mark();
+    }
   }
-  c._stop = function () { if (box.querySelector("iframe")) poster(); };
-  poster(); main.appendChild(box);
+  /* The owner does not allow playing it here, or it was removed: say so, and leave it out from now on. */
+  function fail() { if (!R.bad) R.bad = {}; if (!r.mine) R.bad[r.id] = 1; save(); stop(); poster("Only plays on " + v.site); }
+  function heard(e) {
+    if (!f || e.source !== f.contentWindow || !e.data) return;
+    var d = e.data;
+    if (d.type === "onStateChange") state(d.value);
+    else if (d.type === "onCurrentTime" && d.value) feedBar(c, d.value.currentTime / d.value.duration);
+    else if (d.type === "onPlayerError" || d.type === "onError") fail();
+  }
+  function start() {
+    if (on) return; on = true;
+    if (yt) ytShow(c, box, v, r.h, { state: state, fail: fail });
+    else {
+      f = document.createElement("iframe"); f.title = r.h; f.src = v.play;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      window.addEventListener("message", heard); box.appendChild(f);
+    }
+    /* Not playing by itself? Then taps go straight to the player, so its own play button works. */
+    if (!talks) hands(true); else later(function () { if (!playing) { if (yt) YTP.layer.classList.remove("wait"); hands(true); } }, 4000);
+  }
+  function stop() {
+    timers.forEach(clearTimeout); timers = []; if (!on) return;
+    if (yt) ytHide(c); else { window.removeEventListener("message", heard); f = null; poster(); }
+    on = playing = held = false; muted = true; tried = 0;
+  }
+  /* While it plays, swipes scroll the feed and a tap pauses or plays. */
+  box.addEventListener("click", function (e) {
+    if (!on || !playing) return;
+    e.preventDefault(); held = !held; send(held ? "pauseVideo" : "playVideo");
+  });
+  if (CAN_EMBED && v.play) {
+    c._play = function () { if (!on) later(start, 200); };
+    if (talks) c._sound = function (x) { if (on) sound(x); };
+    if (v.id) { var bk = document.createElement("img"); bk.className = "clipback"; bk.alt = ""; bk.src = "https://i.ytimg.com/vi/" + v.id + "/default.jpg"; bk.onerror = function () { bk.remove(); }; c.appendChild(bk); }
+  }
+  c._stop = stop;
+  poster(R.bad && R.bad[r.id] && CAN_EMBED ? "Only plays on " + v.site : ""); main.appendChild(box);
 }
 /* The form behind the + button. */
 function clipAddForm(c) {

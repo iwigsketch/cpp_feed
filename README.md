@@ -6,11 +6,11 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 - `feed.css`: how the feed looks (topic colours are at the top)
 - `feed.js`: how the feed works
 - `essentials.js`: the C++ basics levels and the topic checklist
-- `videos.js`: the real videos in the feed. Copy a line in `CLIPS` to add one.
+- `videos.js`: the real videos and the player. Copy a line in `CLIPS` to add one.
 
 ## Edit from any browser
 1. Open this repo and press `.` (or change `github.com` to `github.dev` in the address).
 2. Edit a file, then open Source Control on the left, write a message and choose Commit & Push.
 3. The site updates about a minute later.
 
-Changed a `.js` or `.css` file? In `index.html`, raise the number in all four `?v=3` links (to `?v=4`, and so on). Otherwise phones can mix the new page with old saved files.
+Changed a `.js` or `.css` file? In `index.html`, raise the number in all four `?v=` links (to `?v=5`, and so on). Otherwise phones can mix the new page with old saved files.
