@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>C++ Reading Plan</title>
 <meta name="claude:search" content="A year-long learning game for C++, from the basics (types, operators, loops, functions, files) to reading object-oriented code, built as chapters of short levels with a topic checklist. Each level has a visual explanation, a step-by-step walkthrough of the code, and three questions with hints and encouragement. Earn points and stars, replay missed questions in a quick review. Phone-friendly, light and dark.">
 <style>
@@ -30,7 +30,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5; }
-main { max-width: 600px; margin: 0 auto; padding: 20px 16px 56px; display: flex; flex-direction: column; gap: 16px; }
+/* On the home screen the page also runs behind the clock and battery: keep that strip dark so they stay readable. */
+body::before { content: ""; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #123c31; }
+main { max-width: 600px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; }
 h1 { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.15rem; margin: 0; line-height: 1.3; text-wrap: balance; }
 p { margin: 0; }
@@ -161,9 +163,10 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=5">
+<link rel="stylesheet" href="feed.css?v=6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="C++ feed">
 <link rel="apple-touch-icon" href="icon.png">
 </head>
@@ -171,7 +174,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=5"></script>
+<script src="essentials.js?v=6"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -562,6 +565,7 @@ function tutorial(i) {
   c.appendChild(el("p", null, t.p));
   var last = i === TUT.length - 1;
   c.appendChild(btn(last ? "Start playing" : "Next", "btn", function () { if (last) { S.seen = true; save(); home(); } else tutorial(i + 1); }));
+  if (i === 0 && window.progressScreen) c.appendChild(btn("I already have progress", "btn ghost", progressScreen));
   app.appendChild(c);
 }
 
@@ -640,6 +644,13 @@ function home() {
   cs.appendChild(el("p", "muted small", "A section checklist for the LinkedIn Learning C++ course, matched to levels here. The game works fine without it."));
   cs.appendChild(btn("Open the course checklist", "btn ghost", courseScreen));
   app.appendChild(cs);
+  if (window.progressScreen) {
+    var pg = el("div", "card");
+    pg.appendChild(el("h2", null, "Take your progress with you"));
+    pg.appendChild(el("p", "muted small", "Move your points and levels to the app on your home screen, or to another phone."));
+    pg.appendChild(btn("Move my progress", "btn ghost", progressScreen));
+    app.appendChild(pg);
+  }
   var ps = el("div", "card");
   ps.appendChild(el("h2", null, "When you can only listen or watch"));
   ps.appendChild(el("p", "muted small", "Podcasts and videos for walks, commutes and tired moments, plus a one-line note so it still counts as learning."));
@@ -1492,7 +1503,8 @@ document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="feed.js?v=5"></script>
-<script src="videos.js?v=5"></script>
+<script src="feed.js?v=6"></script>
+<script src="videos.js?v=6"></script>
+<script src="progress.js?v=6"></script>
 </body>
 </html>

@@ -25,7 +25,7 @@ function reelInit() {
 }
 function reelPool(cat) {
   var R = reelInit();
-  return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : r.c === cat; });
+  return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : /^[A-Z]/.test(cat) ? !!r.clip && clipParse(r.u).site === cat : r.c === cat; });
 }
 /* An endless supply: every card once, least seen first, then shuffled again. */
 function feedBag(pool, mineFirst) {
@@ -46,7 +46,8 @@ function feedBag(pool, mineFirst) {
 function feedStream(cat) {
   var pool = reelPool(cat), k = 0;
   if (cat !== "all") return feedBag(pool, cat === "clip");
-  var clip = feedBag(pool.filter(function (r) { return r.clip; })), rest = feedBag(pool.filter(function (r) { return !r.clip; })), every = CAN_EMBED ? 3 : 2;
+  /* Wide videos cannot fill a phone, so they stay in the Videos list. */
+  var clip = feedBag(pool.filter(function (r) { return r.clip && clipParse(r.u).tall; })), rest = feedBag(pool.filter(function (r) { return !r.clip; })), every = CAN_EMBED ? 3 : 2;
   return function () { return ++k % every === 0 ? rest() : clip(); };
 }
 /* The thin line above the bottom bar follows the video or animation. */
@@ -102,7 +103,7 @@ function linkSheet(r) {
     });
   });
 }
-function addSheet() { openSheet("Add a video", clipAddForm); }
+function addSheet() { openSheet("Add videos", clipAddForm); }
 
 function reelQuiz(c, main, r) {
   var R = reelInit(), box = el("div", "opts"), fb = el("div"), btns = [];
@@ -188,8 +189,9 @@ function openReels(cat) {
   if (!endless) {
     var end = el("section", "rcard rend"), em = el("div", "rmain"); end.appendChild(em);
     em.appendChild(el("h2", "rhook", n ? "That is all your saved cards" : "Nothing here yet"));
-    if (!n) em.appendChild(el("p", "rbody", "Tap the heart on any card and it will wait for you here."));
-    em.appendChild(btn("Back to the feed", "btn", function () { openReels("all"); }));
+    if (!n) em.appendChild(el("p", "rbody", cat === "saved" ? "Tap the heart on any card and it will wait for you here." : "Paste links to videos you like, and they play here one after the other."));
+    if (!n && cat !== "saved") em.appendChild(btn("Add videos", "btn", addSheet));
+    em.appendChild(btn("Back to the feed", n || cat === "saved" ? "btn" : "btn ghost", function () { openReels("all"); }));
     put(end);
   }
 

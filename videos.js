@@ -39,10 +39,24 @@ var CLIPS = [
   { id: "y35", c: "sec", h: "How SQL injection works in 50 seconds", u: "https://www.youtube.com/shorts/OYF4JrKFd6s", n: "Short" },
   { id: "y36", c: "sec", h: "SQL injection hacker gets roasted", u: "https://www.youtube.com/shorts/1Vepz1K077A", n: "Short" },
   { id: "y37", c: "sec", h: "What are SQL injection and XSS?", u: "https://www.youtube.com/shorts/bb_qcTNQKPg", n: "Short" },
-  { id: "y38", c: "sec", h: "Is SQL injection still a threat?", u: "https://www.youtube.com/shorts/3WrLt0faGrM", n: "Short" }
+  { id: "y38", c: "sec", h: "Is SQL injection still a threat?", u: "https://www.youtube.com/shorts/3WrLt0faGrM", n: "Short" },
+  { id: "t1", c: "api", h: "API explained", u: "https://www.tiktok.com/@baxate_carter/video/7242787462001528107", n: "" },
+  { id: "t2", c: "api", h: "APIs in 30 seconds", u: "https://www.tiktok.com/@tom.developer/video/7455644617841642784", n: "" },
+  { id: "t3", c: "code", h: "What is Git?", u: "https://www.tiktok.com/@swerikcodes/video/7474641596386970886", n: "" },
+  { id: "t4", c: "code", h: "Git and GitHub for engineers", u: "https://www.tiktok.com/@fronttobackdevelopment/video/7403077947822755104", n: "" },
+  { id: "t5", c: "ai", h: "What is an AI model's size?", u: "https://www.tiktok.com/@harpercarrollai/video/7362287490276937003", n: "" },
+  { id: "t6", c: "ai", h: "How reasoning models think", u: "https://www.tiktok.com/@harpercarrollai/video/7483160216687676715", n: "" },
+  { id: "t7", c: "sec", h: "Security tips from the Cisco office", u: "https://www.tiktok.com/@cisco/video/7425727792228125995", n: "" },
+  { id: "t8", c: "sec", h: "How to spot phishing", u: "https://www.tiktok.com/@tiktoktips/video/7675767536016706847", n: "" },
+  { id: "t9", c: "sec", h: "SQL injection for beginners", u: "https://www.tiktok.com/@cyberplunder/video/7425662712669080865", n: "" },
+  { id: "t10", c: "sec", h: "How two-factor login works", u: "https://www.tiktok.com/@ami.marts/video/7564994591020027191", n: "" },
+  { id: "t11", c: "cpp", h: "Python vs Go vs C and C++", u: "https://www.tiktok.com/@itsmarcushutchins/video/7432295798878063914", n: "" },
+  { id: "t12", c: "cpp", h: "Why C++ is faster than Python", u: "https://www.tiktok.com/@thesanchezlab/video/7536548725699759382", n: "" },
+  { id: "t13", c: "cpp", h: "Python vs C++: a speed test", u: "https://www.tiktok.com/@codewisdom/video/7228561476397681947", n: "" },
+  { id: "t14", c: "cpp", h: "The pointer meme (just for fun)", u: "https://www.tiktok.com/@faruktutkus/video/7194158447674264838", n: "" }
 ];
 CLIPS.forEach(function (x) { x.clip = true; REELS.push(x); });
-REEL_CATS.splice(1, 0, ["clip", "Videos"]);
+REEL_CATS.splice(1, 0, ["clip", "Videos"], ["YouTube", "YouTube"], ["TikTok", "TikTok"], ["Instagram", "Instagram"]);
 REEL_NAME.mine = "My videos";
 
 /* Turns a link into something playable, or null if it is not a video link we know. */
@@ -82,8 +96,10 @@ var YTP = { layer: null, f: null, ok: false, cur: null, len: 0 };
 function ytSend(func, args) { if (YTP.f && YTP.f.contentWindow) YTP.f.contentWindow.postMessage(JSON.stringify({ event: "command", func: func, args: args || [] }), "*"); }
 function ytPlace() {
   if (!YTP.cur || !YTP.layer) return;
-  var sc = YTP.layer.parentNode, a = sc.getBoundingClientRect(), b = YTP.cur.box.getBoundingClientRect(), s = YTP.layer.style;
-  s.left = b.left - a.left + "px"; s.top = b.top - a.top + sc.scrollTop + "px"; s.width = b.width + "px"; s.height = b.height + "px";
+  /* The layer covers the space for the video, and cuts off what sticks out. The player inside fills it. */
+  var sc = YTP.layer.parentNode, a = sc.getBoundingClientRect(), m = YTP.cur.box.parentNode.getBoundingClientRect(), b = YTP.cur.box.getBoundingClientRect(), s = YTP.layer.style;
+  s.left = m.left - a.left + "px"; s.top = m.top - a.top + sc.scrollTop + "px"; s.width = m.width + "px"; s.height = m.height + "px";
+  if (YTP.f) { s = YTP.f.style; s.left = b.left - m.left + "px"; s.top = b.top - m.top + "px"; s.width = b.width + "px"; s.height = b.height + "px"; }
 }
 function ytHeard(e) {
   if (!YTP.f || e.source !== YTP.f.contentWindow) return;
@@ -109,7 +125,7 @@ function ytShow(c, box, v, title, on) {
   var f = YTP.f = document.createElement("iframe"), n = 0; f.title = title; f.src = v.play;
   f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin";
-  YTP.layer.appendChild(f);
+  YTP.layer.appendChild(f); ytPlace();
   (function hello() {
     if (YTP.f !== f || n++ > 60) return;
     if (YTP.ok) { ytSend("addEventListener", ["onStateChange"]); ytSend("addEventListener", ["onError"]); return; }
@@ -129,7 +145,7 @@ function clipBody(c, main, r, v) {
     if (yt) ytSend(cmd);
     else if (f && f.contentWindow && talks) f.contentWindow.postMessage({ type: cmd === "playVideo" ? "play" : cmd === "pauseVideo" ? "pause" : cmd, "x-tiktok-player": true }, "*");
   }
-  function hands(x) { if (yt) { if (on && YTP.layer) YTP.layer.classList.toggle("hands", x); } else box.classList.toggle("hands", x); }
+  function hands(x) { if (x) box.classList.remove("busy"); if (yt) { if (on && YTP.layer) YTP.layer.classList.toggle("hands", x); } else box.classList.toggle("hands", x); }
   function poster(note) {
     box.innerHTML = ""; box.classList.remove("hands");
     var canPlay = CAN_EMBED && v.play && !note, p;
@@ -148,7 +164,7 @@ function clipBody(c, main, r, v) {
       if (!playing) { playing = true; hands(false); if (R.sound && !soundBlocked && muted) sound(true); }
       held = false;
     } else if (n === 0) { send("playVideo"); if (yt) ytSend("seekTo", [0, true]); }
-    else if (n === 2 && tried && Date.now() - tried < 1500) {
+    else if (n === 2 && !held && tried && Date.now() - tried < 1500) {
       /* The phone paused the video because of the sound: go on without it, and let a tap reach the player's own sound button. */
       tried = 0; soundBlocked = true; muted = true; send("mute"); send("playVideo"); hands(true); if (c._mark) c._mark();
     }
@@ -163,7 +179,7 @@ function clipBody(c, main, r, v) {
     else if (d.type === "onPlayerError" || d.type === "onError") fail();
   }
   function start() {
-    if (on) return; on = true;
+    if (on) return; on = true; box.classList.add("busy");
     if (yt) ytShow(c, box, v, r.h, { state: state, fail: fail });
     else {
       f = document.createElement("iframe"); f.title = r.h; f.src = v.play;
@@ -177,7 +193,7 @@ function clipBody(c, main, r, v) {
   function stop() {
     timers.forEach(clearTimeout); timers = []; if (!on) return;
     if (yt) ytHide(c); else { window.removeEventListener("message", heard); f = null; poster(); }
-    on = playing = held = false; muted = true; tried = 0;
+    box.classList.remove("busy"); on = playing = held = false; muted = true; tried = 0;
   }
   /* While it plays, swipes scroll the feed and a tap pauses or plays. */
   box.addEventListener("click", function (e) {
@@ -194,27 +210,33 @@ function clipBody(c, main, r, v) {
 }
 /* The form behind the + button. */
 function clipAddForm(c) {
-  c.appendChild(el("p", null, "In TikTok, Instagram or YouTube, tap Share, then Copy link. Paste it here and it joins your feed."));
-  var link = document.createElement("input"), name = document.createElement("input"), msg = el("p", "small");
-  link.type = "url"; link.id = "cliplink"; link.placeholder = "Paste the link"; link.setAttribute("aria-label", "Video link"); link.autocomplete = "off";
-  name.type = "text"; name.id = "clipname"; name.maxLength = 80; name.placeholder = "What is it about? (optional)"; name.setAttribute("aria-label", "What the video is about");
-  link.className = name.className = "clipin"; msg.setAttribute("aria-live", "polite");
-  function add(v) {
-    var R = reelInit(); myClips();
-    R.mine.unshift({ id: "m" + Date.now(), u: v.open, t: name.value.trim() || "My " + v.site + " video" }); save(); openReels("clip");
+  c.appendChild(el("p", null, "In TikTok, Instagram or YouTube, tap Share, then Copy link, and paste it here. You can paste many links at once."));
+  var link = el("textarea", "clipin"), name = document.createElement("input"), msg = el("p", "small");
+  link.id = "cliplink"; link.placeholder = "Paste one or more links"; link.setAttribute("aria-label", "Video links"); link.autocomplete = "off"; link.spellcheck = false;
+  name.type = "text"; name.id = "clipname"; name.className = "clipin"; name.maxLength = 80; name.placeholder = "What is it about? (optional)"; name.setAttribute("aria-label", "What the video is about");
+  msg.setAttribute("aria-live", "polite");
+  /* Short TikTok share links hide the video number, so ask TikTok for the full one. */
+  function full(v) {
+    if (v.site !== "TikTok" || v.play) return Promise.resolve(v.open);
+    return fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(v.open)).then(function (r) { return r.json(); }).then(function (d) {
+      var m = /(?:data-video-id="|\/player\/v1\/|\/video\/)(\d{8,})/.exec(d.html || "");
+      return m ? "https://www.tiktok.com/@" + (d.author_unique_id || "user") + "/video/" + m[1] : v.open;
+    }).catch(function () { return v.open; });
   }
   c.appendChild(link); c.appendChild(name);
   c.appendChild(btn("Add to my feed", "btn", function () {
-    var v = clipParse(link.value);
-    if (!v) { msg.textContent = "That does not look like a YouTube, TikTok or Instagram video link."; link.focus(); return; }
-    if (v.site !== "TikTok" || v.play) return add(v);
-    /* Short TikTok share links hide the video number, so ask TikTok for the full one. */
-    msg.textContent = "Looking up the video...";
-    fetch("https://www.tiktok.com/oembed?url=" + encodeURIComponent(v.open)).then(function (r) { return r.json(); }).then(function (d) {
-      var m = /(?:data-video-id="|\/player\/v1\/|\/video\/)(\d{8,})/.exec(d.html || ""); if (!m) throw 0;
-      add({ site: "TikTok", open: "https://www.tiktok.com/@" + (d.author_unique_id || "user") + "/video/" + m[1] });
-    }).catch(function () { add(v); });
+    var found = (link.value.match(/https?:\/\/[^\s"'<>]+/g) || []).map(clipParse).filter(Boolean);
+    if (!found.length) { msg.textContent = "That does not look like a YouTube, TikTok or Instagram video link."; link.focus(); return; }
+    msg.textContent = "Adding...";
+    Promise.all(found.map(full)).then(function (urls) {
+      var R = reelInit(), t = name.value.trim(); myClips();
+      urls.forEach(function (u, i) {
+        if (R.mine.some(function (x) { return x.u === u; })) return;
+        R.mine.unshift({ id: "m" + Date.now() + "-" + i, u: u, t: t || "My " + found[i].site + " video" });
+      });
+      save(); openReels("clip");
+    });
   }));
   c.appendChild(msg);
-  c.appendChild(el("p", "muted small", "Saved on this device only."));
+  c.appendChild(el("p", "muted small", "Saved on this device. Move my progress, on the home screen, takes them along."));
 }
