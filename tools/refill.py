@@ -56,9 +56,11 @@ def clean(title):
     return re.sub(r"\s+", " ", t).strip(" -|") [:90] or re.sub(r"[#\s]+", " ", title).strip()[:90]
 
 
-def topic(title, default):
+def topic(title, default, lang="en"):
     if default in ("cpp", "gfx", "news", "sci"):  # these channels stick to one subject
         return default
+    if lang == "fr":  # "j'ai" is not about AI
+        title = re.sub(r"\bai\b", "", title)
     return next((c for c, rx in TOPICS if re.search(rx, title, re.I)), default)
 
 
@@ -83,7 +85,7 @@ def main():
     ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
     lib = {}
     for kind, key in (("shorts", "videos"), ("long", "long")):
-        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
     for h, ch in home.items():
         for kind in LISTS:
             if not ch.get(kind):
@@ -102,7 +104,7 @@ def main():
                 if playable(vid)[0] is False:
                     print("  not playable elsewhere:", vid, title)
                     continue
-                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day, "l": ch.get("lang", "en")}
+                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code"), ch.get("lang", "en")), "by": name or h, "h": h, "d": day, "l": ch.get("lang", "en")}
                 new += 1
             print("ok      @%s %s (%s): %d in feed, %d new, latest %s" % (h, kind, found[0][3] if found else "?", len(found), new, max([f[2] for f in found], default="none")))
 

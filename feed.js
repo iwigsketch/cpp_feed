@@ -10,12 +10,17 @@ var IC = {
   plus: "M12 4v16M4 12h16",
   play: "M7 4.500v15l12-7.500z",
   x: "M5 5l14 14M19 5L5 19",
+  more: "M4.5 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0M11.200 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0M17.900 12a.8.8 0 1 0 1.600 0a.8.8 0 1 0-1.600 0",
+  film: "M3 6h12v12H3zM15 10.500l6-3.500v10l-6-3.500",
+  list: "M4 6h16M4 12h16M4 18h10",
+  redo: "M4 12a8 8 0 1 0 2.500-5.800M4 4v4.500h4.500",
+  star: "M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z",
+  chat: "M4 5h16v11H10l-5 4v-4H4z",
   mute: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5",
   sound: "M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"
 };
 function icon(n) { var s = document.createElement("span"); s.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; return s.firstChild; }
 function iconBtn(n, text, cls, fn) { var b = btn("", cls || "plain", fn); b.appendChild(icon(n)); if (text) b.appendChild(el("span", null, text)); return b; }
-var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", math: "∑", gfx: "3D", news: "NEW", sci: "SCI", mine: "ME" };
 var reelsObs = null, reelsKey = null, reelsCat = "all", feedCur = null;
 
 function reelInit() {
@@ -100,23 +105,30 @@ function openSheet(title, fill) {
   sc.appendChild(sh); document.getElementById("reels").appendChild(sc); h.focus();
 }
 function topicSheet() {
-  openSheet("Pick a topic", function (sh) {
-    REEL_CATS.forEach(function (x) {
-      var b = btn("", "frow", function () { openReels(x[0]); });
-      b.appendChild(el("span", null, x[0] === "all" ? "Everything" : x[1].replace("▶ ", ""))); b.appendChild(el("small", null, reelPool(x[0]).length + " cards"));
-      if (x[0] === reelsCat) b.setAttribute("aria-current", "true");
-      sh.appendChild(b);
+  openSheet("Topics", function (sh) {
+    var own = { clip: 1, YouTube: 1, TikTok: 1, Instagram: 1, vid: 1 };
+    [false, true].forEach(function (src) {
+      var g = el("div", "chips");
+      REEL_CATS.forEach(function (x) {
+        if (x[0] === "saved" || !!own[x[0]] !== src || !reelPool(x[0]).length) return;
+        var b = btn(x[0] === "all" ? "Everything" : x[1].replace("▶ ", ""), "chip" + (x[0] === reelsCat ? " on" : ""), function () { openReels(x[0]); });
+        b.setAttribute("aria-pressed", x[0] === reelsCat ? "true" : "false"); g.appendChild(b);
+      });
+      sh.appendChild(g);
     });
-    if (window.longOpen) { var lg = btn("", "frow", function () { closeReels(); longOpen(); }); lg.appendChild(el("span", null, "Longer videos")); lg.appendChild(el("small", null, "own page →")); sh.appendChild(lg); }
   });
 }
-function linkSheet(r) {
-  openSheet("Go deeper", function (sh) {
-    LINKS[r.id].forEach(function (l) {
-      var a = document.createElement("a"); a.className = "frow"; a.href = l[2]; a.target = "_blank"; a.rel = "noopener noreferrer";
-      a.appendChild(el("span", null, l[1])); a.appendChild(el("small", null, l[0] === "watch" ? "Watch ↗" : "Read ↗")); sh.appendChild(a);
+/* Everything you rarely need for a card sits behind its ... button. */
+function cardSheet(r, c, v) {
+  openSheet("This card", function (sh) {
+    function out(text, note, url) { var a = document.createElement("a"); a.className = "frow"; a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer"; a.appendChild(el("span", null, text)); a.appendChild(el("small", null, note)); sh.appendChild(a); }
+    (LINKS[r.id] || []).forEach(function (l) {
+      out(l[1], l[0] === "watch" ? "Watch ↗" : "Read ↗", l[2]);
       var yt = l[0] === "watch" && ytPlayer({}, l); if (yt) sh.appendChild(yt);
     });
+    if (v) out("Open in " + v.site, "↗", v.open);
+    if (c._clear) sh.appendChild(btn("Cookie choices", "frow", function () { closeSheet(); c._clear(); }));
+    if (r.mine) sh.appendChild(btn("Remove from my feed", "frow", function () { var R = reelInit(); R.mine = R.mine.filter(function (x) { return x.id !== r.id; }); delete R.saved[r.id]; save(); openReels(reelsCat); }));
   });
 }
 function addSheet() { openSheet("Add videos", clipAddForm); }
@@ -142,7 +154,7 @@ function reelQuiz(c, main, r) {
 }
 function reelCard(r, i) {
   var R = reelInit(), c = el("section", "rcard"), main = el("div", "rmain"), foot = el("div", "rfoot"), rail = el("div", "rail");
-  var v = r.clip ? clipParse(r.u) : null, media = r.clip || r.v, kind = r.clip ? (r.n ? r.n + " · " : "") + v.site : r.v ? "Animated" : r.opts ? "Quick question" : "Quick read";
+  var v = r.clip ? clipParse(r.u) : null, media = r.clip || r.v;
   c.dataset.id = r.id; c.dataset.c = r.c;
   if (r.clip) { c.className += " rclip"; clipBody(c, main, r, v); }
   else if (r.v) main.appendChild(reelPlayer(c, r));
@@ -152,13 +164,11 @@ function reelCard(r, i) {
     if (r.code) main.appendChild(el("pre", null, r.code));
     if (r.opts) reelQuiz(c, main, r);
   }
-  var who = el("div", "rwho"), nm = el("span", null, REEL_NAME[r.c] + " "); nm.appendChild(el("small", null, kind));
-  who.appendChild(el("span", "rdisc", REEL_DISC[r.c])); who.lastChild.setAttribute("aria-hidden", "true"); who.appendChild(nm); foot.appendChild(who);
   if (media) foot.appendChild(el("h2", null, r.h.replace(/^Watch: (.)/, function (m, a) { return a.toUpperCase(); })));
+  if (r.lib) foot.appendChild(el("p", "small", r.n));
   if (c._clear) {
-    var ck = btn("", "fck", c._clear); ck._set = function () { ck.textContent = R.asked && R.asked[v.site] ? "Cookies" : v.site + " asks about cookies: answer"; }; ck._set(); foot.appendChild(ck);
+    var ck = btn("Answer " + v.site + "'s cookie question", "fck", c._clear); ck._set = function () { ck.hidden = !!(R.asked && R.asked[v.site]); }; ck._set(); foot.appendChild(ck);
   }
-  if (i === 0) foot.appendChild(el("p", "muted small", "Swipe up for the next one"));
 
   var sv = iconBtn("heart", "", "", function () {
     if (R.saved[r.id]) delete R.saved[r.id]; else R.saved[r.id] = 1;
@@ -173,10 +183,8 @@ function reelCard(r, i) {
     snd._set = function () { snd.innerHTML = ""; snd.appendChild(icon(R.sound && !soundBlocked ? "sound" : "mute")); snd.appendChild(el("span", null, R.sound && !soundBlocked ? "Sound on" : "Sound")); snd.setAttribute("aria-pressed", R.sound && !soundBlocked ? "true" : "false"); };
     snd._set(); rail.appendChild(snd);
   }
-  if (LINKS[r.id]) rail.appendChild(iconBtn("book", LINKS[r.id].length > 1 ? LINKS[r.id].length + " links" : "1 link", "plain", function () { linkSheet(r); }));
-  if (v) { var a = document.createElement("a"); a.href = v.open; a.target = "_blank"; a.rel = "noopener noreferrer"; a.appendChild(icon("out")); a.appendChild(el("span", null, "Open")); a.setAttribute("aria-label", "Open in " + v.site); rail.appendChild(a); }
-  if (r.mine) rail.appendChild(iconBtn("bin", "Remove", "plain", function () { R.mine = R.mine.filter(function (x) { return x.id !== r.id; }); delete R.saved[r.id]; save(); openReels(reelsCat); }));
-  rail.appendChild(iconBtn("down", "Next", "plain", function () { reelNext(c); }));
+  if (LINKS[r.id] || v) rail.appendChild(iconBtn("more", "More", "plain", function () { cardSheet(r, c, v); }));
+  rail.appendChild(iconBtn("down", "Next", "nextbtn", function () { reelNext(c); }));
   c.appendChild(main); c.appendChild(foot); c.appendChild(rail);
   return c;
 }
@@ -216,8 +224,8 @@ function openReels(cat) {
 
   var bar = el("div", "fbar"), fill = el("i"); bar.appendChild(fill); o.appendChild(bar);
   var nav = document.createElement("nav"); nav.className = "fnav"; nav.setAttribute("aria-label", "Feed");
-  [["home", "Home", closeReels], ["grid", cat === "all" || cat === "clip" || cat === "saved" ? "Topics" : name, topicSheet, cat !== "clip" && cat !== "saved"], ["plus", "Add", addSheet], ["play", "Videos", function () { openReels("clip"); }, cat === "clip"], ["heart", "Saved", function () { openReels("saved"); }, cat === "saved"]].forEach(function (x) {
-    var b = iconBtn(x[0], x[1], x[0] === "plus" ? "add" : "plain", x[2]); if (x[3]) b.setAttribute("aria-current", "true"); nav.appendChild(b);
+  [["home", "Home", closeReels], ["grid", "Topics", topicSheet, cat !== "all" && cat !== "saved"], ["plus", "Add videos", addSheet], ["heart", "Saved", function () { openReels("saved"); }, cat === "saved"]].forEach(function (x) {
+    var b = iconBtn(x[0], x[1], "plain", x[2]); if (x[3]) b.setAttribute("aria-current", "true"); nav.appendChild(b);
   });
   o.appendChild(nav);
 

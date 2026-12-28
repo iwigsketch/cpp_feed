@@ -39,9 +39,8 @@ function progressMerge(d) {
   save();
 }
 function progressScreen() {
-  clear(); topbar("My progress");
-  app.appendChild(el("h1", null, "Take your progress with you"));
-  app.appendChild(el("p", "muted", "Safari and the app on your home screen each keep their own progress. Move it once, and the app remembers it from then on."));
+  clear(); topbar("");
+  app.appendChild(el("h1", null, "Move my progress"));
   if (CAN_EMBED && !STANDALONE) {
     var a = el("div", "card"), am = el("p", "small");
     a.appendChild(el("h2", null, "Put the app on your home screen"));
@@ -67,7 +66,7 @@ function progressScreen() {
     progressMerge(d); inp.value = ""; pm.textContent = "Done. You have " + S.xp + " points and " + allLevels().filter(isDone).length + " levels finished here.";
   }));
   pm.setAttribute("aria-live", "polite"); p.appendChild(pm);
-  p.appendChild(el("p", "muted small", "Nothing gets erased: if both places have progress, you keep the best of both.")); app.appendChild(p);
+  app.appendChild(p);
 }
 /* A new icon opens with the packed progress in its address. It only ever adds, so an old address does no harm. */
 (async function () {

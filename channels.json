@@ -16,9 +16,8 @@
   { "handle": "Micode", "topic": "news", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "Underscore_", "topic": "news", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "grafikart", "topic": "code", "shorts": true, "long": true, "lang": "fr" },
-  { "handle": "Graven", "topic": "code", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "ScienceEtonnante", "topic": "sci", "shorts": true, "long": true, "lang": "fr" },
-  { "handle": "ITConnect", "topic": "sec", "shorts": true, "long": true, "lang": "fr" },
+  { "handle": "IT-Connect", "topic": "sec", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "cocadmin", "topic": "code", "shorts": true, "long": true, "lang": "fr" },
   { "handle": "BenjaminCode", "topic": "code", "shorts": true, "long": true, "lang": "fr" },
   { "series": "Linear algebra", "playlist": "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab", "topic": "math" }

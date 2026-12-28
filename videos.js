@@ -242,10 +242,8 @@ function clipBody(c, main, r, v) {
 }
 /* The form behind the + button. */
 function clipAddForm(c) {
-  c.appendChild(el("p", null, "In TikTok, Instagram or YouTube, tap Share, then Copy link, and paste it here. You can paste many links at once."));
-  var link = el("textarea", "clipin"), name = document.createElement("input"), msg = el("p", "small");
-  link.id = "cliplink"; link.placeholder = "Paste one or more links"; link.setAttribute("aria-label", "Video links"); link.autocomplete = "off"; link.spellcheck = false;
-  name.type = "text"; name.id = "clipname"; name.className = "clipin"; name.maxLength = 80; name.placeholder = "What is it about? (optional)"; name.setAttribute("aria-label", "What the video is about");
+  var link = el("textarea", "clipin"), msg = el("p", "small");
+  link.id = "cliplink"; link.placeholder = "Paste links from TikTok, Instagram or YouTube"; link.setAttribute("aria-label", "Video links"); link.autocomplete = "off"; link.spellcheck = false;
   msg.setAttribute("aria-live", "polite");
   /* Short TikTok share links hide the video number, so ask TikTok for the full one. */
   function full(v) {
@@ -255,20 +253,19 @@ function clipAddForm(c) {
       return m ? "https://www.tiktok.com/@" + (d.author_unique_id || "user") + "/video/" + m[1] : v.open;
     }).catch(function () { return v.open; });
   }
-  c.appendChild(link); c.appendChild(name);
+  c.appendChild(link);
   c.appendChild(btn("Add to my feed", "btn", function () {
     var found = (link.value.match(/https?:\/\/[^\s"'<>]+/g) || []).map(clipParse).filter(Boolean);
     if (!found.length) { msg.textContent = "That does not look like a YouTube, TikTok or Instagram video link."; link.focus(); return; }
     msg.textContent = "Adding...";
     Promise.all(found.map(full)).then(function (urls) {
-      var R = reelInit(), t = name.value.trim(); myClips();
+      var R = reelInit(); myClips();
       urls.forEach(function (u, i) {
         if (R.mine.some(function (x) { return x.u === u; })) return;
-        R.mine.unshift({ id: "m" + Date.now() + "-" + i, u: u, t: t || "My " + found[i].site + " video" });
+        R.mine.unshift({ id: "m" + Date.now() + "-" + i, u: u, t: "My " + found[i].site + " video" });
       });
       save(); openReels("clip");
     });
   }));
   c.appendChild(msg);
-  c.appendChild(el("p", "muted small", "Saved on this device. Move my progress, on the home screen, takes them along."));
 }
