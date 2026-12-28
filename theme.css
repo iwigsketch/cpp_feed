@@ -19,10 +19,13 @@ main > .toprow + h1 { margin: -62px 56px 0; min-height: 48px; display: grid; pla
 
 /* Home */
 .hello { font-size: 2.15rem; font-weight: 450; line-height: 1.08; margin: 0; }
-.deck { position: relative; margin: 34px 0 clamp(4px, 2vh, 18px); }
-.deck::before, .deck::after { content: ""; position: absolute; z-index: -1; left: 9%; right: 9%; top: -24px; height: 80px; border-radius: 24px; background: var(--glass); opacity: .5; }
-.deck::before { left: 4.500%; right: 4.500%; top: -12px; opacity: .75; }
-.pass { position: relative; overflow: hidden; min-height: clamp(122px, 23vh, 214px); border-radius: 28px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .16)), var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: var(--soft); }
+.deck { position: relative; height: clamp(124px, 21svh, 204px); margin: 30px 0 clamp(2px, 1.500svh, 16px); touch-action: pan-y; -webkit-user-select: none; user-select: none; cursor: grab; outline-offset: 6px; border-radius: 28px; }
+.deck .pass { position: absolute; inset: 0; min-height: 0; transform-origin: 50% 0; } .fx .deck .pass { transition: transform .38s cubic-bezier(.2, .8, .3, 1), opacity .3s; }
+.deck .p0 { z-index: 3; } .deck .p1 { z-index: 2; opacity: .75; transform: translateY(-12px) scale(.94); } .deck .p2 { z-index: 1; opacity: .45; transform: translateY(-24px) scale(.88); }
+.deck .pass > * { transition: opacity .25s; } .deck .p1 > *, .deck .p2 > * { opacity: 0; }
+.deck .pass:nth-child(2)::before { filter: hue-rotate(-38deg); } .deck .pass:nth-child(3)::before { filter: hue-rotate(150deg) saturate(.8); }
+.wk .week { padding: 0; } .wk > div { margin: 0 -6px -8px; } .wk .week line { opacity: .8; }
+.pass { position: relative; overflow: hidden; border-radius: 28px; padding: clamp(14px, 2.200svh, 20px) 22px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .16)), var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: var(--soft); }
 :root[data-theme="dark"] .pass { background: linear-gradient(135deg, rgba(255, 226, 212, .16), rgba(255, 226, 212, .04)), rgba(24, 14, 14, .35); }
 .pass::before { content: ""; position: absolute; inset: 0; background: url(bloom.webp) 100% 100% / auto 118% no-repeat; opacity: var(--bloom); }
 .pass > * { position: relative; }
@@ -30,10 +33,10 @@ main > .toprow + h1 { margin: -62px 56px 0; min-height: 48px; display: grid; pla
 .pass .bar { flex: none; height: 6px; margin-top: 14px; background: rgba(255, 255, 255, .75); } :root[data-theme="dark"] .pass .bar { background: rgba(255, 235, 226, .16); }
 .bar > span { background: var(--ink); border-radius: 5px; }
 main:has(> .sheet), main:has(> .card:last-child) { min-height: 100vh; min-height: 100dvh; padding-bottom: 0; }
-.sheet { flex: 1; margin: 0 -16px; padding: clamp(22px, 4.200vh, 40px) 12px calc(104px + env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; background: var(--melt); }
-.dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 3.600vh, 38px) 0; }
-.dial { border: 0; background: none; padding: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 10px; font-size: .92rem; }
-.dial i { width: clamp(54px, 8.800vh, 78px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--sheet); box-shadow: var(--soft); } :root[data-theme="dark"] .dial i { background: var(--round); }
+.sheet { flex: 1; margin: 0 -16px; padding: clamp(14px, 3svh, 38px) 12px calc(98px + env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; background: var(--melt); }
+.dials { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(16px, 3.600svh, 38px) 0; }
+.dial { border: 0; background: none; padding: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.200svh, 10px); font-size: .92rem; }
+.dial i { width: clamp(52px, 8.200svh, 78px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--sheet); box-shadow: var(--soft); } :root[data-theme="dark"] .dial i { background: var(--round); }
 .dial svg { width: 25px; height: 25px; fill: none; stroke: var(--ink); stroke-width: 1.600; stroke-linecap: round; stroke-linejoin: round; }
 .dial strong { font-weight: 600; white-space: nowrap; }
 @media (max-width: 350px) { .dial i { width: 54px; } .dial { font-size: .84rem; } .hello { font-size: 1.85rem; } }
@@ -57,7 +60,7 @@ main > .card + .card { margin-top: -14px; padding-top: 10px; }
 main > .card:last-child:not(.card + .card) { background: var(--melt); }
 main > :not(.card) + .card:has(+ .card) { background: linear-gradient(var(--open), var(--join) 130px); } main > .card + .card { background: var(--join); }
 .card .level { background: none; padding: 8px 0; border-radius: 0; } .card > .label, .gname { font-size: .95rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--muted); }
-.gname { margin: 0 10px 16px; } .dials + .gname { margin-top: clamp(20px, 4vh, 40px); } .fsheet .gname { margin: 10px 2px 0; }
+.gname { margin: 0 10px clamp(8px, 1.700svh, 16px); } .dials + .gname { margin-top: clamp(12px, 3svh, 40px); } .fsheet .gname { margin: 10px 2px 0; }
 .tname { position: absolute; right: 4px; margin: 0; }
 .level, .opt, .btn.ghost { background: var(--panel); }
 .card .opt, .card .btn.ghost { background: var(--code-bg); }
@@ -115,3 +118,5 @@ main > :not(.card) + .card:has(+ .card) { background: linear-gradient(var(--open
 @media (prefers-reduced-transparency: reduce) { main > .card, .card, .sheet, .tabs, .pass, .level, .reels .fnav, .reels .rail, .reels .fck, :root .reels .fsheet.fsheet.fsheet { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none !important; } }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .tabs, .reels .fnav, .reels .rail, .reels .fck, :root .reels .fsheet.fsheet.fsheet { background: var(--surface); } }
 main > .card:first-child, main > .card:first-child:not(.card + .card) { background: linear-gradient(transparent, var(--join) 200px); border-radius: 0; margin-top: -20px; padding-top: 44px; }
+/* Two choices side by side, such as Sites and Papers */
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 28px; background: var(--panel); } .seg button { flex: 1; min-height: 46px; border: 0; border-radius: 24px; background: none; color: var(--muted); font-weight: 600; } .seg [aria-pressed="true"] { background: var(--round); color: var(--ink); }

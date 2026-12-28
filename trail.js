@@ -52,9 +52,35 @@ function levelsScreen() {
   list.forEach(function (C, k) { if (k && list[k - 1]._y === C._y) return; var h = el("h2", "gname tname", G.filter(function (g) { return g[1] === C._y; })[0][0]); h.style.top = Y(k) - 76 + "px"; box.appendChild(h); });
   app.appendChild(box);
 }
+/* A stack of cards you can swipe left or right. The front one goes to the back, so it never ends. A tap or the arrow keys work too. */
+function deckEl(cards) {
+  var d = el("div", "deck"), busy = false, x0 = null, y0 = 0, dx = 0, drag = false;
+  d.tabIndex = 0; d.setAttribute("role", "group"); d.setAttribute("aria-roledescription", "card stack"); d.setAttribute("aria-label", "Your progress. Swipe for the next card.");
+  cards.forEach(function (c) { d.appendChild(c); });
+  function place() { cards.forEach(function (c, i) { c.classList.remove("p0", "p1", "p2"); c.classList.add("p" + i); c.setAttribute("aria-hidden", i ? "true" : "false"); }); }
+  function next(dir) {
+    if (busy) return; busy = true; var c = cards[0];
+    c.style.transition = ""; c.style.transform = "translateX(" + dir * 118 + "%) rotate(" + dir * 7 + "deg)";
+    setTimeout(function () { cards.push(cards.shift()); c.style.transform = ""; place(); busy = false; }, fxOn() ? 230 : 0);
+  }
+  d.addEventListener("pointerdown", function (e) { if (busy) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; });
+  d.addEventListener("pointermove", function (e) {
+    if (x0 === null) return; dx = e.clientX - x0;
+    if (!drag) { if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return; drag = true; try { d.setPointerCapture(e.pointerId); } catch (x) {} }
+    cards[0].style.transition = "none"; cards[0].style.transform = "translateX(" + dx + "px) rotate(" + dx * .03 + "deg)";
+  });
+  function end(e) {
+    if (x0 === null) return; x0 = null; cards[0].style.transition = "";
+    if (drag && Math.abs(dx) > 55 && e.type === "pointerup") next(dx < 0 ? -1 : 1);
+    else { cards[0].style.transform = ""; if (!drag && e.type === "pointerup") next(-1); }
+  }
+  d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
+  d.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "Enter") next(-1); else if (e.key === "ArrowLeft") next(1); });
+  place(); return d;
+}
 /* The last seven days as a curve of thin lines. Today is solid black, with how much you did on top. */
-function weekCurve() {
-  var v = [], d = [], i, box = el("div", "week"), W = 350, H = 74, s = "", N = 78;
+function weekCurve(high) {
+  var v = [], d = [], i, box = el("div", "week"), W = 350, H = high || 74, s = "", N = 78;
   for (i = 6; i >= 0; i--) { var day = addDays(today(), -i); v.push(S.log[day] || 0); d.push("SMTWTFS".charAt(new Date(day + "T12:00:00").getDay())); }
   var top = Math.max(3, Math.max.apply(null, v)), step = W / 7;
   function at(x) { var f = Math.max(0, Math.min(6, x / step - .5)), k = Math.min(5, Math.floor(f)), u = f - k; u = u * u * (3 - 2 * u); return 5 + (H - 5) * (v[k] + (v[k + 1] - v[k]) * u) / top; }
