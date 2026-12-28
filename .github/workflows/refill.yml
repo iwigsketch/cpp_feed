@@ -1,0 +1,29 @@
+# Every morning: collect new Shorts from the channels in channels.json into library.json.
+# Run it by hand: Actions tab, "Refill the video feed", "Run workflow".
+name: Refill the video feed
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [channels.json, tools/refill.py, .github/workflows/refill.yml]
+permissions:
+  contents: write
+concurrency: refill
+jobs:
+  refill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/refill.py
+      - name: Save what is new
+        run: |
+          git add library.json
+          if git diff --cached --quiet; then echo "Nothing new today"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "New videos for the feed"
+          git pull --rebase
+          git push

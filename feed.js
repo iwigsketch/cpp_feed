@@ -15,7 +15,7 @@ var IC = {
 };
 function icon(n) { var s = document.createElement("span"); s.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; return s.firstChild; }
 function iconBtn(n, text, cls, fn) { var b = btn("", cls || "plain", fn); b.appendChild(icon(n)); if (text) b.appendChild(el("span", null, text)); return b; }
-var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", mine: "ME" };
+var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", math: "∑", mine: "ME" };
 var reelsObs = null, reelsKey = null, reelsCat = "all", feedCur = null;
 
 function reelInit() {
@@ -27,14 +27,16 @@ function reelPool(cat) {
   var R = reelInit();
   return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : /^[A-Z]/.test(cat) ? !!r.clip && clipParse(r.u).site === cat : r.c === cat; });
 }
-/* An endless supply: every card once, least seen first, then shuffled again. */
-function feedBag(pool, mineFirst) {
-  var R = reelInit(), q = [], last = null;
+/* An endless supply: every card once, least seen first, then shuffled again. Videos from the last two weeks get a head start.
+   get() is asked again for every round, so videos that arrive later join in. */
+function feedBag(get, mineFirst) {
+  var R = reelInit(), q = [], last = null, fresh = addDays(today(), -14);
   return function () {
     if (!q.length) {
+      var pool = get(); if (!pool.length) return null;
       q = pool.filter(function (r) { return !(CAN_EMBED && R.bad && R.bad[r.id]); });
       if (!q.length) q = pool.slice();
-      q.forEach(function (r) { r.j = (R.seen[r.id] || 0) + Math.random() * 0.9 - (r.mine && mineFirst ? 1000 : 0); });
+      q.forEach(function (r) { r.j = (R.seen[r.id] || 0) + Math.random() * 0.9 - (r.d > fresh ? 0.5 : 0) - (r.mine && mineFirst ? 1000 : 0); });
       q.sort(function (a, b) { return a.j - b.j; });
       if (q.length > 1 && q[0].id === last) q.push(q.shift());
       mineFirst = false;
@@ -42,13 +44,15 @@ function feedBag(pool, mineFirst) {
     last = q[0].id; return q.shift();
   };
 }
-/* Main feed: two videos, then a card. Where videos cannot play (inside Claude), one of each. */
+/* Main feed: two videos, then a card. One video is hand-picked (that is where the C++ is), the other comes from your channels.
+   Where videos cannot play (inside Claude), one video, one card. */
 function feedStream(cat) {
-  var pool = reelPool(cat), k = 0;
-  if (cat !== "all") return feedBag(pool, cat === "clip");
+  var k = 0, n = 0, every = CAN_EMBED ? 3 : 2;
+  if (cat !== "all") return feedBag(function () { return reelPool(cat); }, cat === "clip");
+  function part(test) { return feedBag(function () { return reelPool("all").filter(test); }); }
   /* Wide videos cannot fill a phone, so they stay in the Videos list. */
-  var clip = feedBag(pool.filter(function (r) { return r.clip && clipParse(r.u).tall; })), rest = feedBag(pool.filter(function (r) { return !r.clip; })), every = CAN_EMBED ? 3 : 2;
-  return function () { return ++k % every === 0 ? rest() : clip(); };
+  var picked = part(function (r) { return r.clip && !r.lib && clipParse(r.u).tall; }), channels = part(function (r) { return r.lib; }), rest = part(function (r) { return !r.clip; });
+  return function () { return ++k % every === 0 ? rest() : (++n % 2 === 0 && channels()) || picked(); };
 }
 /* The thin line above the bottom bar follows the video or animation. */
 function feedBar(card, part) {

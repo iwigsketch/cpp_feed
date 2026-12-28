@@ -53,11 +53,36 @@ var CLIPS = [
   { id: "t11", c: "cpp", h: "Python vs Go vs C and C++", u: "https://www.tiktok.com/@itsmarcushutchins/video/7432295798878063914", n: "" },
   { id: "t12", c: "cpp", h: "Why C++ is faster than Python", u: "https://www.tiktok.com/@thesanchezlab/video/7536548725699759382", n: "" },
   { id: "t13", c: "cpp", h: "Python vs C++: a speed test", u: "https://www.tiktok.com/@codewisdom/video/7228561476397681947", n: "" },
-  { id: "t14", c: "cpp", h: "The pointer meme (just for fun)", u: "https://www.tiktok.com/@faruktutkus/video/7194158447674264838", n: "" }
+  { id: "t14", c: "cpp", h: "The pointer meme (just for fun)", u: "https://www.tiktok.com/@faruktutkus/video/7194158447674264838", n: "" },
+  { id: "t15", c: "code", h: "How Microsoft owns the developer experience", u: "https://www.tiktok.com/@youraveragetechbro/video/7191859967606148398", n: "" },
+  { id: "t16", c: "code", h: "Should clean code need comments?", u: "https://www.tiktok.com/@youraveragetechbro/video/7526969904537357582", n: "" },
+  { id: "t17", c: "code", h: "Tools to build and test an app in a week", u: "https://www.tiktok.com/@youraveragetechbro/video/7255288504001793326", n: "" },
+  { id: "t18", c: "ai", h: "How to let AI check its own code", u: "https://www.tiktok.com/@youraveragetechbro/video/7688347599639710989", n: "" },
+  { id: "t19", c: "code", h: "Why developers like Macs", u: "https://www.tiktok.com/@youraveragetechbro/video/6943282583346105605", n: "" },
+  { id: "t20", c: "code", h: "When a senior reviews a junior's code", u: "https://www.tiktok.com/@misodope/video/7350503316050185502", n: "Just for fun" },
+  { id: "t21", c: "code", h: "The code only does what you tell it to do", u: "https://www.tiktok.com/@misodope/video/7142897392021425451", n: "Just for fun" },
+  { id: "t22", c: "code", h: "When people watch you code", u: "https://www.tiktok.com/@misodope/video/6876244593868885254", n: "Just for fun" },
+  { id: "t23", c: "code", h: "Programmers in the all-hands meeting", u: "https://www.tiktok.com/@misodope/video/7633575550816242958", n: "Just for fun" },
+  { id: "t24", c: "code", h: "When the code just does not work", u: "https://www.tiktok.com/@misodope/video/6816488062894312710", n: "Just for fun" }
 ];
 CLIPS.forEach(function (x) { x.clip = true; REELS.push(x); });
 REEL_CATS.splice(1, 0, ["clip", "Videos"], ["YouTube", "YouTube"], ["TikTok", "TikTok"], ["Instagram", "Instagram"]);
-REEL_NAME.mine = "My videos";
+REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths";
+REEL_CATS.splice(REEL_CATS.length - 1, 0, ["math", "Maths"]);
+
+/* library.json: new Shorts from the channels in channels.json, collected every morning by tools/refill.py. */
+function libraryAdd(lib) {
+  var gone = {}, have = {}, R = reelInit();
+  (lib.blocked || []).forEach(function (id) { if (!R.saved[id]) gone[id] = 1; });
+  for (var i = REELS.length - 1; i >= 0; i--) if (gone[REELS[i].id]) REELS.splice(i, 1);
+  REELS.forEach(function (r) { have[r.id] = 1; if (r.clip) have[clipParse(r.u).id] = 1; });
+  (lib.videos || []).forEach(function (v) {
+    if (!/^[\w-]{11}$/.test(v.v) || have[v.v] || !REEL_NAME[v.c]) return;
+    have[v.v] = 1;
+    REELS.push({ id: "l-" + v.v, c: v.c, h: String(v.t), u: "https://www.youtube.com/shorts/" + v.v, n: String(v.by), d: v.d, clip: true, lib: true });
+  });
+}
+fetch("library.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(libraryAdd).catch(function () {});
 
 /* Turns a link into something playable, or null if it is not a video link we know. */
 function clipParse(text) {

@@ -8,6 +8,8 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 - `essentials.js`: the C++ basics levels and the topic checklist
 - `videos.js`: the real videos and the player. Copy a line in `CLIPS` to add one.
 - `progress.js`: moves progress between Safari, the home-screen app and other phones
+- `channels.json`: the YouTube channels that refill the feed. Add a line like `{ "handle": "TheCherno", "topic": "cpp" }`. Topics: `cpp`, `ai`, `api`, `code`, `sec`, `math`
+- `library.json`: the videos found so far. Written every morning by `tools/refill.py`, so do not edit it by hand
 
 ## Edit from any browser
 1. Open this repo and press `.` (or change `github.com` to `github.dev` in the address).
