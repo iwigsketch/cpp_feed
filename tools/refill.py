@@ -55,7 +55,8 @@ def whole_list(playlist, name):
     """Every video of a playlist, up to 100. The feed only knows 15, so this reads the ids from the playlist page.
     Titles come from YouTube's own answer about each video. Videos that are not Shorts are left out."""
     page = get("https://www.youtube.com/playlist?list=" + playlist)
-    found = list(dict.fromkeys(re.findall(r"/watch\?v=([\w-]{11})(?:\\u0026|&amp;|&)list=" + re.escape(playlist), page)))
+    found = list(dict.fromkeys(re.findall(r'(?:"videoId":"|"contentId":"|/shorts/)([\w-]{11})(?=["\\?&])', page)))
+    print("  playlist page: %d videos" % len(found))
     if not found:
         print("  the playlist page gave no videos, using its feed instead")
         return feed(playlist)
@@ -82,6 +83,7 @@ def shorten(t, most=90):
 
 def clean(title):
     t = re.sub(r"(^|\s)#[\w+]+", " ", title)
+    t = re.sub(r"\s*\[[^\]]*\b(Lesson|Ep\.?|Episode) \d+\]\s*$", "", t)  # "Rule of Three [C++ Shorts Lesson 40]"
     full = re.sub(r"\s+", " ", t).strip(" -|") or re.sub(r"[#\s]+", " ", title).strip()
     return shorten(full)
 
@@ -94,11 +96,16 @@ def topic(title, default, lang="en"):
     return next((c for c, rx in TOPICS if re.search(rx, title, re.I)), default)
 
 
+AUTHOR = {}  # who made each video, filled by playable()
+
+
 def playable(vid):
     """True, False, or None when YouTube did not give a clear answer. Also returns the real title."""
     url = "https://www.youtube.com/oembed?format=json&url=" + urllib.parse.quote("https://www.youtube.com/watch?v=" + vid, safe="")
     try:
-        return True, json.loads(get(url)).get("title", "")
+        about = json.loads(get(url))
+        AUTHOR[vid] = about.get("author_name", "")
+        return True, about.get("title", "")
     except urllib.error.HTTPError as e:
         return (False if e.code in (400, 401, 404) else None), "HTTP %d" % e.code
     except Exception as e:
@@ -115,7 +122,7 @@ def main():
     ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
     lib = {}
     for kind, key in (("shorts", "videos"), ("long", "long")):
-        lib[kind] = {v["v"]: dict(v, t=shorten(v["t"], 89), c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+        lib[kind] = {v["v"]: dict(v, t=shorten(clean(v["t"]), 89), c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
     for h, ch in home.items():
         for kind in LISTS:
             if not ch.get(kind):
@@ -135,6 +142,9 @@ def main():
                 ok, real = playable(vid)
                 if ok is False or (title is None and not ok):  # no title yet: try again tomorrow
                     print("  not playable elsewhere:", vid, title or real)
+                    continue
+                if title is None and AUTHOR.get(vid) != name:
+                    print("  someone else's:", vid, real, "/", AUTHOR.get(vid))
                     continue
                 title = title or real
                 if own and kind == "shorts" and not is_short(vid):
