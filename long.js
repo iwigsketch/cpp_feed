@@ -6,7 +6,7 @@ function longMins(s) { var m = Math.max(1, Math.round(s / 60)); return m < 60 ? 
 function longDate(d) { try { return new Date(d + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return d; } }
 function longLine(v) {
   var m = longMine()[v.v] || {}, left = m.d && m.t && !m.done ? longMins(m.d - m.t) + " left" : m.d ? longMins(m.d) : "";
-  return [v.by, v.part ? "part " + v.part : longDate(v.d), m.done ? "watched" : left].filter(Boolean).join(" · ");
+  return [v.l === "fr" ? v.by + " (FR)" : v.by, v.part ? "part " + v.part : longDate(v.d), m.done ? "watched" : left].filter(Boolean).join(" · ");
 }
 function longRow(v) {
   var m = longMine()[v.v] || {}, a = CAN_EMBED ? btn("", "lvid", function () { longWatch(v); }) : document.createElement("a");
@@ -29,13 +29,13 @@ function longScreen() {
   if (going.length) {
     var g = el("div", "card"); g.appendChild(el("h2", null, "Continue watching")); going.slice(0, 3).forEach(function (v) { g.appendChild(longRow(v)); }); app.appendChild(g);
   }
-  var has = {}; LONG.forEach(function (v) { has[v.c] = 1; });
-  var cats = [["cpp", "C++"], ["code", "Coding"], ["ai", "AI"], ["api", "APIs"], ["sec", "Security"], ["math", "Maths"]].filter(function (c) { return has[c[0]]; }).concat(SERIES.map(function (s) { return ["s:" + s.name, "Series: " + s.name]; }), [["all", "All"], ["save", "Watch later"]]);
+  var has = {}; LONG.forEach(function (v) { has[v.c] = (has[v.c] || 0) + 1; if (v.l === "fr") has.fr = (has.fr || 0) + 1; });
+  var cats = [["cpp", "C++"], ["code", "Coding"], ["ai", "AI"], ["api", "APIs"], ["sec", "Security"], ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]].filter(function (c) { return has[c[0]] > 2; }).concat(SERIES.map(function (s) { return ["s:" + s.name, "Series: " + s.name]; }), [["all", "All"], ["save", "Watch later"]]);
   var chips = el("div", "chips");
   cats.forEach(function (c) { var b = btn(c[1], "chip" + (c[0] === longCat ? " on" : ""), function () { longCat = c[0]; longMore = 12; longScreen(); }); b.setAttribute("aria-pressed", c[0] === longCat ? "true" : "false"); chips.appendChild(b); });
   app.appendChild(chips);
   var ser = SERIES.filter(function (s) { return "s:" + s.name === longCat; })[0];
-  var list = ser ? ser.videos : longCat === "save" ? every.filter(function (v) { return (mine[v.v] || {}).save; }) : LONG.filter(function (v) { return longCat === "all" || v.c === longCat; });
+  var list = ser ? ser.videos : longCat === "save" ? every.filter(function (v) { return (mine[v.v] || {}).save; }) : LONG.filter(function (v) { return longCat === "all" || (longCat === "fr" ? v.l === "fr" : v.c === longCat); });
   var c = el("div", "card"); c.id = "longlist";
   if (ser) c.appendChild(el("p", "muted small", "Watch these in order. " + list.filter(function (v) { return (mine[v.v] || {}).done; }).length + " of " + list.length + " watched."));
   list.slice(0, ser ? 99 : longMore).forEach(function (v) { c.appendChild(longRow(v)); });

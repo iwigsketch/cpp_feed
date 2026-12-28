@@ -15,7 +15,7 @@ var IC = {
 };
 function icon(n) { var s = document.createElement("span"); s.innerHTML = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + IC[n] + '"/></svg>'; return s.firstChild; }
 function iconBtn(n, text, cls, fn) { var b = btn("", cls || "plain", fn); b.appendChild(icon(n)); if (text) b.appendChild(el("span", null, text)); return b; }
-var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", math: "∑", mine: "ME" };
+var REEL_DISC = { cpp: "C++", ai: "AI", api: "API", code: "{ }", sec: "SEC", math: "∑", gfx: "3D", news: "NEW", sci: "SCI", mine: "ME" };
 var reelsObs = null, reelsKey = null, reelsCat = "all", feedCur = null;
 
 function reelInit() {
@@ -25,7 +25,7 @@ function reelInit() {
 }
 function reelPool(cat) {
   var R = reelInit();
-  return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : /^[A-Z]/.test(cat) ? !!r.clip && clipParse(r.u).site === cat : r.c === cat; });
+  return REELS.concat(myClips()).filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "fr" ? r.l === "fr" : cat === "clip" ? !!r.clip : /^[A-Z]/.test(cat) ? !!r.clip && clipParse(r.u).site === cat : r.c === cat; });
 }
 /* An endless supply: every card once, least seen first, then shuffled again. Videos from the last two weeks get a head start.
    get() is asked again for every round, so videos that arrive later join in. */

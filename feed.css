@@ -5,6 +5,9 @@
 .reels[data-c="api"] { --tint: #dee8f3; }
 .reels[data-c="code"] { --tint: #f3e8cf; }
 .reels[data-c="sec"] { --tint: #f6ded6; }
+.reels[data-c="gfx"] { --tint: #d8ecef; }
+.reels[data-c="news"] { --tint: #f0e6dc; }
+.reels[data-c="sci"] { --tint: #e2edd6; }
 .reels[data-c="math"] { --tint: #e0e0f4; }
 .reels[data-c="mine"] { --tint: #e8ecd8; }
 @media (prefers-color-scheme: dark) {
@@ -13,6 +16,9 @@
   :root:not([data-theme="light"]) .reels[data-c="api"] { --tint: #152433; }
   :root:not([data-theme="light"]) .reels[data-c="code"] { --tint: #2a2211; }
   :root:not([data-theme="light"]) .reels[data-c="sec"] { --tint: #2e1b17; }
+  :root:not([data-theme="light"]) .reels[data-c="gfx"] { --tint: #10272b; }
+  :root:not([data-theme="light"]) .reels[data-c="news"] { --tint: #2a1f16; }
+  :root:not([data-theme="light"]) .reels[data-c="sci"] { --tint: #1b2714; }
   :root:not([data-theme="light"]) .reels[data-c="math"] { --tint: #1c1c33; }
   :root:not([data-theme="light"]) .reels[data-c="mine"] { --tint: #20261a; }
 }
@@ -21,6 +27,9 @@
 :root[data-theme="dark"] .reels[data-c="api"] { --tint: #152433; }
 :root[data-theme="dark"] .reels[data-c="code"] { --tint: #2a2211; }
 :root[data-theme="dark"] .reels[data-c="sec"] { --tint: #2e1b17; }
+:root[data-theme="dark"] .reels[data-c="gfx"] { --tint: #10272b; }
+:root[data-theme="dark"] .reels[data-c="news"] { --tint: #2a1f16; }
+:root[data-theme="dark"] .reels[data-c="sci"] { --tint: #1b2714; }
 :root[data-theme="dark"] .reels[data-c="math"] { --tint: #1c1c33; }
 :root[data-theme="dark"] .reels[data-c="mine"] { --tint: #20261a; }
 

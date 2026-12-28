@@ -67,8 +67,8 @@ var CLIPS = [
 ];
 CLIPS.forEach(function (x) { x.clip = true; REELS.push(x); });
 REEL_CATS.splice(1, 0, ["clip", "Videos"], ["YouTube", "YouTube"], ["TikTok", "TikTok"], ["Instagram", "Instagram"]);
-REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths";
-REEL_CATS.splice(REEL_CATS.length - 1, 0, ["math", "Maths"]);
+REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths"; REEL_NAME.gfx = "Graphics"; REEL_NAME.news = "Tech news"; REEL_NAME.sci = "Science";
+REEL_CATS.splice(REEL_CATS.length - 1, 0, ["gfx", "Graphics"], ["math", "Maths"], ["sci", "Science"], ["news", "Tech news"], ["fr", "En français"]);
 
 var LONG = [], SERIES = [];
 /* library.json: new Shorts, and longer videos for long.js, from the channels in channels.json, collected every morning by tools/refill.py. */
@@ -80,7 +80,7 @@ function libraryAdd(lib) {
   (lib.videos || []).forEach(function (v) {
     if (!/^[\w-]{11}$/.test(v.v) || have[v.v] || !REEL_NAME[v.c]) return;
     have[v.v] = 1;
-    REELS.push({ id: "l-" + v.v, c: v.c, h: String(v.t), u: "https://www.youtube.com/shorts/" + v.v, n: String(v.by), d: v.d, clip: true, lib: true });
+    REELS.push({ id: "l-" + v.v, c: v.c, h: String(v.t), u: "https://www.youtube.com/shorts/" + v.v, n: String(v.by), d: v.d, l: v.l, clip: true, lib: true });
   });
   function fine(v) { return /^[\w-]{11}$/.test(v.v) && !!REEL_NAME[v.c]; }
   LONG = (lib.long || []).filter(fine);

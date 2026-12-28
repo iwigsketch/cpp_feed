@@ -13,8 +13,8 @@ OUT = ROOT / "library.json"
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
 TOPICS = [  # first match wins, otherwise the channel's own topic
     ("cpp", r"c\+\+|\bcpp\b"),
-    ("ai", r"\b(ai|a\.i\.|llms?|gpt|chatgpt|claude|gemini|openai|agents?|agentic|rag|neural|transformers?|machine learning|prompts?|mcp|embeddings?|cursor|codex)\b"),
-    ("sec", r"\b(hack\w*|security|secure|network\w*|cisco|ccna|deepfake\w*|hashing|phishing|passwords?|passkeys?|vpn|malware|encrypt\w*|firewall|cyber\w*|jwt|oauth|xss|csrf)\b"),
+    ("ai", r"\b(ai|ia|a\.i\.|intelligence artificielle|llms?|gpt|chatgpt|claude|gemini|openai|agents?|agentic|rag|neural|transformers?|machine learning|prompts?|mcp|embeddings?|cursor|codex)\b"),
+    ("sec", r"\b(hack\w*|pirat\w*|arnaque\w*|sécurité|mots? de passe|chiffrement|réseaux?|security|secure|network\w*|cisco|ccna|deepfake\w*|hashing|phishing|passwords?|passkeys?|vpn|malware|encrypt\w*|firewall|cyber\w*|jwt|oauth|xss|csrf)\b"),
     ("api", r"\b(apis?|graphql|grpc|https?|webhooks?|websockets?)\b"),
 ]
 SKIP = re.compile(r"\b(giveaway|merch|sponsor(ed)?|discount|black friday)\b", re.I)
@@ -57,8 +57,8 @@ def clean(title):
 
 
 def topic(title, default):
-    if default == "cpp":  # everything on a C++ channel is about C++
-        return "cpp"
+    if default in ("cpp", "gfx", "news", "sci"):  # these channels stick to one subject
+        return default
     return next((c for c, rx in TOPICS if re.search(rx, title, re.I)), default)
 
 
@@ -83,7 +83,7 @@ def main():
     ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
     lib = {}
     for kind, key in (("shorts", "videos"), ("long", "long")):
-        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code"))) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
     for h, ch in home.items():
         for kind in LISTS:
             if not ch.get(kind):
@@ -102,9 +102,9 @@ def main():
                 if playable(vid)[0] is False:
                     print("  not playable elsewhere:", vid, title)
                     continue
-                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day}
+                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day, "l": ch.get("lang", "en")}
                 new += 1
-            print("ok      @%s %s (%s): %d in feed, %d new" % (h, kind, found[0][3] if found else "?", len(found), new))
+            print("ok      @%s %s (%s): %d in feed, %d new, latest %s" % (h, kind, found[0][3] if found else "?", len(found), new, max([f[2] for f in found], default="none")))
 
     # Series: a playlist, kept in its own order. A feed holds 15 videos at most.
     series = []
@@ -114,7 +114,7 @@ def main():
         try:
             found = feed(c["playlist"])
             read += 1
-            s["videos"] = [{"v": v, "t": clean(t), "c": c.get("topic", "code"), "by": n, "d": d} for v, t, d, n in found if re.fullmatch(r"[\w-]{11}", v) and (v in known or playable(v)[0] is not False)]
+            s["videos"] = [{"v": v, "t": re.sub(r"\s*\|\s*Chapter \d+.*", "", clean(t)), "c": c.get("topic", "code"), "by": n, "d": d} for v, t, d, n in found if re.fullmatch(r"[\w-]{11}", v) and (v in known or playable(v)[0] is not False)]
             print("ok      series %s (%s): %d videos, from '%s' to '%s'" % (c["series"], found[0][3], len(s["videos"]), found[0][1], found[-1][1]))
         except Exception as e:
             print("skipped series %s: %s" % (c["series"], e))
