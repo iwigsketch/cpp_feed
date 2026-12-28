@@ -59,7 +59,7 @@ function longWatch(v) {
   var row = el("div", "ltools"), later = btn("", "link", function () { if (m.save) delete m.save; else m.save = 1; save(); draw(); }), done = btn("", "link", function () { if (m.done) { delete m.done; m.t = 0; } else m.done = 1; markDay(); save(); draw(); });
   function draw() {
     later.textContent = m.save ? "✓ Watch later" : "Watch later"; later.setAttribute("aria-pressed", m.save ? "true" : "false");
-    done.textContent = m.done ? "✓ Watched" : "Watched"; done.setAttribute("aria-pressed", m.done ? "true" : "false"); line.textContent = longLine(v);
+    done.textContent = m.done ? "✓ Watched" : "Mark watched"; done.setAttribute("aria-pressed", m.done ? "true" : "false"); line.textContent = longLine(v);
   }
   draw(); now.draw = draw; row.appendChild(later); row.appendChild(done); row.appendChild(btn("Note", "link", function () { var c = document.getElementById("longcard"); c.hidden = !c.hidden; if (!c.hidden) c.querySelector("textarea").focus(); })); app.appendChild(row);
   var c = el("div", "card"), ta = el("textarea"), msg = el("p", "small"); ta.id = "longnote"; ta.maxLength = 300; ta.placeholder = "What did you learn?"; ta.setAttribute("aria-label", "What you learned"); msg.setAttribute("aria-live", "polite");

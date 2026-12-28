@@ -51,9 +51,18 @@ def feed(playlist):
     return [(e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS), e.findtext("a:published", "", NS)[:10], e.findtext("a:author/a:name", "", NS)) for e in root.findall("a:entry", NS)]
 
 
+def shorten(t, most=90):
+    """Drop a trailing speaker or conference part, then cut at a whole word."""
+    t = re.sub(r"\s+-\s+[^-]{2,60}\s+-\s+(CppCon|C\+\+Now|C\+\+ ?on ?Sea|Meeting C\+\+|ACCU)[^-]*$", "", t, flags=re.I)
+    if len(t) <= most:
+        return t
+    return t[:most - 1].rsplit(" ", 1)[0].rstrip(" -|,:;(&") + "…"
+
+
 def clean(title):
     t = re.sub(r"(^|\s)#[\w+]+", " ", title)
-    return re.sub(r"\s+", " ", t).strip(" -|") [:90] or re.sub(r"[#\s]+", " ", title).strip()[:90]
+    full = re.sub(r"\s+", " ", t).strip(" -|") or re.sub(r"[#\s]+", " ", title).strip()
+    return shorten(full)
 
 
 def topic(title, default, lang="en"):
@@ -85,7 +94,7 @@ def main():
     ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
     lib = {}
     for kind, key in (("shorts", "videos"), ("long", "long")):
-        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+        lib[kind] = {v["v"]: dict(v, t=shorten(v["t"], 89), c=topic(v["t"], home[v["h"]].get("topic", "code"), home[v["h"]].get("lang", "en")), l=home[v["h"]].get("lang", "en")) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
     for h, ch in home.items():
         for kind in LISTS:
             if not ch.get(kind):
