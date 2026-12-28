@@ -1,4 +1,4 @@
-"""Collects new Shorts from the channels in channels.json into library.json.
+"""Collects new Shorts and longer videos from the channels in channels.json into library.json.
 
 Uses YouTube's public channel feeds (no key, no account). Each feed lists the newest 15 or so
 videos, and library.json keeps the older ones, so the library grows over time.
@@ -34,20 +34,21 @@ def channel_id(handle):
     return m.group(1)
 
 
-def shorts(cid):
-    # UUSH + the id without "UC" is the channel's Shorts-only list
+LISTS = {"shorts": "UUSH", "long": "UULF"}  # + the channel id without "UC" = only its Shorts, or only its longer videos
+
+
+def feed(playlist):
     for tries in (2, 1, 0):  # YouTube sometimes answers 404 or 500 for a moment
         try:
-            root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?playlist_id=UUSH" + cid[2:]))
+            root = ET.fromstring(get("https://www.youtube.com/feeds/videos.xml?playlist_id=" + playlist))
             break
         except urllib.error.HTTPError as e:
             if not tries:
                 if e.code == 404:
-                    raise ValueError("this channel has no Shorts list right now")
+                    raise ValueError("this channel has no such list right now")
                 raise
             time.sleep(4)
-    for e in root.findall("a:entry", NS):
-        yield e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS), e.findtext("a:published", "", NS)[:10], e.findtext("a:author/a:name", "", NS)
+    return [(e.findtext("yt:videoId", "", NS), e.findtext("a:title", "", NS), e.findtext("a:published", "", NS)[:10], e.findtext("a:author/a:name", "", NS)) for e in root.findall("a:entry", NS)]
 
 
 def clean(title):
@@ -56,6 +57,8 @@ def clean(title):
 
 
 def topic(title, default):
+    if default == "cpp":  # everything on a C++ channel is about C++
+        return "cpp"
     return next((c for c, rx in TOPICS if re.search(rx, title, re.I)), default)
 
 
@@ -73,33 +76,50 @@ def playable(vid):
 
 
 def main():
-    old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {"ids": {}, "blocked": [], "videos": []}
-    ids, videos = old["ids"], {v["v"]: v for v in old["videos"]}
-    channels, failed = json.loads((ROOT / "channels.json").read_text("utf-8")), 0
+    old = json.loads(OUT.read_text("utf-8")) if OUT.exists() else {}
+    channels, read = json.loads((ROOT / "channels.json").read_text("utf-8")), 0
     # Follow changes in channels.json: a removed channel takes its videos along, a new topic applies to old videos too
-    home = {c["handle"].lstrip("@"): c.get("topic", "code") for c in channels}
-    videos = {k: dict(v, c=topic(v["t"], home[v["h"]])) for k, v in videos.items() if v.get("h") in home}
-    for ch in channels:
-        h, new = ch["handle"].lstrip("@"), 0
+    home = {c["handle"].lstrip("@"): c for c in channels if "handle" in c}
+    ids = {h: i for h, i in old.get("ids", {}).items() if h in home}
+    lib = {}
+    for kind, key in (("shorts", "videos"), ("long", "long")):
+        lib[kind] = {v["v"]: dict(v, c=topic(v["t"], home[v["h"]].get("topic", "code"))) for v in old.get(key, []) if home.get(v["h"], {}).get(kind)}
+    for h, ch in home.items():
+        for kind in LISTS:
+            if not ch.get(kind):
+                continue
+            videos, new = lib[kind], 0
+            try:
+                ids[h] = ids.get(h) or channel_id(h)
+                found = feed(LISTS[kind] + ids[h][2:])
+            except Exception as e:
+                print("skipped @%s %s: %s" % (h, kind, e))
+                continue
+            read += 1
+            for vid, title, day, name in found:
+                if not re.fullmatch(r"[\w-]{11}", vid) or vid in videos or SKIP.search(title):
+                    continue
+                if playable(vid)[0] is False:
+                    print("  not playable elsewhere:", vid, title)
+                    continue
+                videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day}
+                new += 1
+            print("ok      @%s %s (%s): %d in feed, %d new" % (h, kind, found[0][3] if found else "?", len(found), new))
+
+    # Series: a playlist, kept in its own order. A feed holds 15 videos at most.
+    series = []
+    for c in (c for c in channels if "playlist" in c):
+        s = next((dict(x) for x in old.get("series", []) if x["list"] == c["playlist"]), {"list": c["playlist"], "videos": []})
+        s["name"], known = c["series"], {v["v"] for v in s["videos"]}
         try:
-            ids[h] = ids.get(h) or channel_id(h)
-            found = list(shorts(ids[h]))
+            found = feed(c["playlist"])
+            read += 1
+            s["videos"] = [{"v": v, "t": clean(t), "c": c.get("topic", "code"), "by": n, "d": d} for v, t, d, n in found if re.fullmatch(r"[\w-]{11}", v) and (v in known or playable(v)[0] is not False)]
+            print("ok      series %s (%s): %d videos, from '%s' to '%s'" % (c["series"], found[0][3], len(s["videos"]), found[0][1], found[-1][1]))
         except Exception as e:
-            failed += 1
-            print("skipped @%s: %s" % (h, e))
-            continue
-        for vid, title, day, name in found:
-            if not re.fullmatch(r"[\w-]{11}", vid) or vid in videos or SKIP.search(title):
-                continue
-            ok, _ = playable(vid)
-            if ok is False:
-                print("  not playable elsewhere:", vid, title)
-                continue
-            videos[vid] = {"v": vid, "t": clean(title), "c": topic(title, ch.get("topic", "code")), "by": name or h, "h": h, "d": day}
-            new += 1
-        print("ok      @%s (%s): %d in feed, %d new" % (h, found[0][3] if found else "?", len(found), new))
-    keep = {c["handle"].lstrip("@") for c in channels}
-    ids = {h: i for h, i in ids.items() if h in keep}
+            print("skipped series %s: %s" % (c["series"], e))
+        if s["videos"]:
+            series.append(s)
 
     # The hand-picked videos in videos.js: do they still exist, and may they play here?
     picked = re.findall(r'id: "(y\d+)".*?h: "(.*?)", u: "https://www\.youtube\.com/(?:shorts/|watch\?v=)([\w-]{11})', (ROOT / "videos.js").read_text("utf-8"))
@@ -110,19 +130,20 @@ def main():
             blocked.append(key)
         if ok is None:
             unclear += 1
-            if key in old["blocked"]:
+            if key in old.get("blocked", []):
                 blocked.append(key)
         print("%-7s %s  %s  =>  %s" % ({True: "plays", False: "BLOCKED", None: "unclear"}[ok], key, label, title))
     if len(blocked) > len(picked) / 2:  # more likely YouTube refusing us than all of them being gone
         print("Too many blocked at once, so the old list stays")
-        blocked = old["blocked"]
+        blocked = old.get("blocked", [])
 
-    rows = sorted(videos.values(), key=lambda v: (v["d"], v["v"]), reverse=True)
-    text = '{\n"ids": %s,\n"blocked": %s,\n"videos": [\n%s\n]\n}\n' % (json.dumps(ids), json.dumps(blocked), ",\n".join(json.dumps(v, ensure_ascii=False) for v in rows))
+    def rows(kind):
+        return ",\n".join(json.dumps(v, ensure_ascii=False) for v in sorted(lib[kind].values(), key=lambda v: (v["d"], v["v"]), reverse=True))
+    text = '{\n"ids": %s,\n"blocked": %s,\n"videos": [\n%s\n],\n"long": [\n%s\n],\n"series": %s\n}\n' % (json.dumps(ids), json.dumps(blocked), rows("shorts"), rows("long"), json.dumps(series, ensure_ascii=False))
     json.loads(text)
     OUT.write_text(text, "utf-8")
-    print("Library: %d videos. Hand-picked: %d play, %d blocked, %d unclear." % (len(rows), len(picked) - len(blocked) - unclear, len(blocked), unclear))
-    if channels and failed == len(channels):
+    print("Library: %d Shorts, %d longer videos. Hand-picked: %d play, %d blocked, %d unclear." % (len(lib["shorts"]), len(lib["long"]), len(picked) - len(blocked) - unclear, len(blocked), unclear))
+    if channels and not read:
         sys.exit("No channel could be read")
 
 

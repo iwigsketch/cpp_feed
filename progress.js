@@ -33,6 +33,8 @@ function progressMerge(d) {
   var R = reelInit(), r = obj(d.reel);
   ["saved", "done"].forEach(function (n) { Object.keys(obj(r[n])).forEach(function (k) { R[n][k] = 1; }); });
   Object.keys(obj(r.seen)).forEach(function (k) { R.seen[k] = Math.max(num(R.seen[k]), num(r.seen[k])); });
+  var lo = obj(r.long); if (Object.keys(lo).length && !R.long) R.long = {};
+  Object.keys(lo).forEach(function (k) { if (!/^[\w-]{11}$/.test(k)) return; var b = obj(lo[k]), a = R.long[k] || (R.long[k] = {}); a.t = Math.max(num(a.t), num(b.t)); a.d = num(b.d) || num(a.d); if (b.done) a.done = 1; if (b.save) a.save = 1; });
   if (Array.isArray(r.mine)) { R.mine = R.mine || []; r.mine.forEach(function (x) { if (x && typeof x.u === "string" && clipParse(x.u) && !R.mine.some(function (y) { return y.u === x.u; })) R.mine.push({ id: String(x.id), u: x.u, t: String(x.t).slice(0, 80) }); }); }
   save();
 }

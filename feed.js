@@ -66,6 +66,17 @@ function closeReels() {
   if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }
   save(); home();
 }
+/* Clear view: only the player, whole and tappable, plus a Done button. feedClear(null) goes back. */
+function feedClear(card, site) {
+  var o = document.getElementById("reels"); if (!o) return;
+  var bar = o.querySelector(".fclear");
+  if (!card) { if (bar) { o.removeChild(bar); o.classList.remove("clear"); } return; }
+  if (bar) return;
+  var R = reelInit(); if (!R.asked) R.asked = {};
+  bar = el("div", "fclear"); bar.appendChild(el("p", "small", "Cookie question? Answer " + site + " below, then tap Done."));
+  var done = btn("Done", "btn", function () { R.asked[site] = 1; save(); feedClear(null); if (card._mark) card._mark(); });
+  bar.appendChild(done); o.appendChild(bar); o.classList.add("clear"); done.focus({ preventScroll: true });
+}
 function reelNext(card) {
   var n = card.nextElementSibling; if (!n) return;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -96,6 +107,7 @@ function topicSheet() {
       if (x[0] === reelsCat) b.setAttribute("aria-current", "true");
       sh.appendChild(b);
     });
+    if (window.longOpen) { var lg = btn("", "frow", function () { closeReels(); longOpen(); }); lg.appendChild(el("span", null, "Longer videos")); lg.appendChild(el("small", null, "own page →")); sh.appendChild(lg); }
   });
 }
 function linkSheet(r) {
@@ -143,6 +155,9 @@ function reelCard(r, i) {
   var who = el("div", "rwho"), nm = el("span", null, REEL_NAME[r.c] + " "); nm.appendChild(el("small", null, kind));
   who.appendChild(el("span", "rdisc", REEL_DISC[r.c])); who.lastChild.setAttribute("aria-hidden", "true"); who.appendChild(nm); foot.appendChild(who);
   if (media) foot.appendChild(el("h2", null, r.h.replace(/^Watch: (.)/, function (m, a) { return a.toUpperCase(); })));
+  if (c._clear) {
+    var ck = btn("", "fck", c._clear); ck._set = function () { ck.textContent = R.asked && R.asked[v.site] ? "Cookies" : v.site + " asks about cookies: answer"; }; ck._set(); foot.appendChild(ck);
+  }
   if (i === 0) foot.appendChild(el("p", "muted small", "Swipe up for the next one"));
 
   var sv = iconBtn("heart", "", "", function () {
@@ -151,7 +166,7 @@ function reelCard(r, i) {
   }), st = el("span"); sv.appendChild(st);
   function mark() { var on = !!R.saved[r.id]; sv.className = on ? "on" : ""; st.textContent = on ? "Saved" : "Save"; sv.setAttribute("aria-pressed", on ? "true" : "false"); }
   mark(); rail.appendChild(sv);
-  c._mark = function () { mark(); if (snd) snd._set(); };
+  c._mark = function () { mark(); if (snd) snd._set(); if (ck) ck._set(); };
   var snd = null;
   if (c._sound) {
     snd = iconBtn("mute", "", "", function () { R.sound = soundBlocked || !R.sound; soundBlocked = false; save(); snd._set(); c._sound(R.sound); });
@@ -170,7 +185,7 @@ function openReels(cat) {
   if (!o) {
     o = el("div", "reels"); o.id = "reels"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Lazy day feed");
     document.body.appendChild(o); document.body.style.overflow = "hidden";
-    reelsKey = function (e) { if (e.key === "Escape" && !closeSheet()) closeReels(); };
+    reelsKey = function (e) { if (e.key !== "Escape") return; if (document.querySelector("#reels.clear")) feedClear(null); else if (!closeSheet()) closeReels(); };
     document.addEventListener("keydown", reelsKey);
   }
   if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }

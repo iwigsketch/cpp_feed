@@ -1,10 +1,16 @@
 [
-  { "handle": "NeetCode", "topic": "code" },
-  { "handle": "ByteByteGo", "topic": "code" },
-  { "handle": "TechWithTim", "topic": "code" },
-  { "handle": "mCoding", "topic": "code" },
-  { "handle": "WebDevSimplified", "topic": "code" },
-  { "handle": "mattpocockuk", "topic": "code" },
-  { "handle": "NetworkChuck", "topic": "code" },
-  { "handle": "3blue1brown", "topic": "math" }
+  { "handle": "NeetCode", "topic": "code", "shorts": true, "long": true },
+  { "handle": "ByteByteGo", "topic": "code", "shorts": true, "long": true },
+  { "handle": "TechWithTim", "topic": "code", "shorts": true, "long": false },
+  { "handle": "mCoding", "topic": "code", "shorts": true, "long": true },
+  { "handle": "WebDevSimplified", "topic": "code", "shorts": true, "long": false },
+  { "handle": "mattpocockuk", "topic": "code", "shorts": true, "long": true },
+  { "handle": "NetworkChuck", "topic": "code", "shorts": true, "long": false },
+  { "handle": "3blue1brown", "topic": "math", "shorts": true, "long": true },
+  { "handle": "Fireship", "topic": "code", "shorts": true, "long": true },
+  { "handle": "TheCherno", "topic": "cpp", "shorts": false, "long": true },
+  { "handle": "cppweekly", "topic": "cpp", "shorts": false, "long": true },
+  { "handle": "CppCon", "topic": "cpp", "shorts": false, "long": true },
+  { "handle": "MikeShah", "topic": "cpp", "shorts": false, "long": true },
+  { "series": "Linear algebra", "playlist": "PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab", "topic": "math" }
 ]

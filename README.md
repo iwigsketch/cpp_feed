@@ -7,8 +7,9 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 - `feed.js`: how the feed works
 - `essentials.js`: the C++ basics levels and the topic checklist
 - `videos.js`: the real videos and the player. Copy a line in `CLIPS` to add one.
+- `long.js`: the page with longer videos
 - `progress.js`: moves progress between Safari, the home-screen app and other phones
-- `channels.json`: the YouTube channels that refill the feed. Add a line like `{ "handle": "TheCherno", "topic": "cpp" }`. Topics: `cpp`, `ai`, `api`, `code`, `sec`, `math`
+- `channels.json`: the YouTube channels. `shorts: true` puts their Shorts in the feed, `long: true` puts their longer videos on the Longer videos page. Topics: `cpp`, `ai`, `api`, `code`, `sec`, `math`
 - `library.json`: the videos found so far. Written every morning by `tools/refill.py`, so do not edit it by hand
 
 ## Edit from any browser
@@ -16,4 +17,4 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 2. Edit a file, then open Source Control on the left, write a message and choose Commit & Push.
 3. The site updates about a minute later.
 
-Changed a `.js` or `.css` file? In `index.html`, raise the number after `?v=` in all five links. Otherwise phones can mix the new page with old saved files.
+Changed a `.js` or `.css` file? In `index.html`, raise the number after `?v=` in all of those links. Otherwise phones can mix the new page with old saved files.

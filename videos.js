@@ -70,7 +70,8 @@ REEL_CATS.splice(1, 0, ["clip", "Videos"], ["YouTube", "YouTube"], ["TikTok", "T
 REEL_NAME.mine = "My videos"; REEL_NAME.math = "Maths";
 REEL_CATS.splice(REEL_CATS.length - 1, 0, ["math", "Maths"]);
 
-/* library.json: new Shorts from the channels in channels.json, collected every morning by tools/refill.py. */
+var LONG = [], SERIES = [];
+/* library.json: new Shorts, and longer videos for long.js, from the channels in channels.json, collected every morning by tools/refill.py. */
 function libraryAdd(lib) {
   var gone = {}, have = {}, R = reelInit();
   (lib.blocked || []).forEach(function (id) { if (!R.saved[id]) gone[id] = 1; });
@@ -81,8 +82,11 @@ function libraryAdd(lib) {
     have[v.v] = 1;
     REELS.push({ id: "l-" + v.v, c: v.c, h: String(v.t), u: "https://www.youtube.com/shorts/" + v.v, n: String(v.by), d: v.d, clip: true, lib: true });
   });
+  function fine(v) { return /^[\w-]{11}$/.test(v.v) && !!REEL_NAME[v.c]; }
+  LONG = (lib.long || []).filter(fine);
+  SERIES = (lib.series || []).map(function (s) { return { name: String(s.name), list: String(s.list), videos: s.videos.filter(fine).map(function (v, i) { v.part = i + 1; return v; }) }; });
 }
-fetch("library.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(libraryAdd).catch(function () {});
+var LIBRARY = fetch("library.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(libraryAdd).catch(function () {});
 
 /* Turns a link into something playable, or null if it is not a video link we know. */
 function clipParse(text) {
@@ -230,7 +234,10 @@ function clipBody(c, main, r, v) {
     if (talks) c._sound = function (x) { if (on) sound(x); };
     if (v.id) { var bk = document.createElement("img"); bk.className = "clipback"; bk.alt = ""; bk.src = "https://i.ytimg.com/vi/" + v.id + "/default.jpg"; bk.onerror = function () { bk.remove(); }; c.appendChild(bk); }
   }
-  c._stop = stop;
+  c._stop = function () { feedClear(null); stop(); };
+  /* TikTok and Instagram show their own cookie question inside their player, and this page cannot see or answer it.
+     This clears everything away and lets taps reach the player, so you can choose. */
+  if (CAN_EMBED && v.play && !yt) c._clear = function () { if (!on) start(); feedClear(c, v.site); };
   poster(R.bad && R.bad[r.id] && CAN_EMBED ? "Only plays on " + v.site : ""); main.appendChild(box);
 }
 /* The form behind the + button. */
