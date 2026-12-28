@@ -15,14 +15,14 @@ var orbN = 0;
 function orb(p, inner, size) {
   var id = "orb" + (++orbN), full = p >= 1, y = full ? -8 : 50 - 46 * p, s = el("span", "orb" + (full ? " full" : p > 0 ? " some" : ""));
   s.style.width = s.style.height = (size || 56) + "px"; s.setAttribute("aria-hidden", "true");
-  s.innerHTML = '<svg viewBox="0 0 60 60"><clipPath id="' + id + '"><circle cx="30" cy="30" r="30"/></clipPath><circle class="oback" cx="30" cy="30" r="30"/><g clip-path="url(#' + id + ')">' + (p > 0 ? '<g transform="translate(0 ' + y.toFixed(1) + ')"><path class="owave two" d="M-60 3q15-7 30 0t30 0 30 0 30 0 30 0 30 0V80H-60z"/><path class="owave" d="M-60 4q15 7 30 0t30 0 30 0 30 0 30 0 30 0V80H-60z"/></g>' : "") + '</g>' +
+  s.innerHTML = '<svg viewBox="0 0 60 60"><clipPath id="' + id + '"><circle cx="30" cy="30" r="30"/></clipPath><linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--liq1)"/><stop offset=".75" stop-color="var(--liq2)"/></linearGradient><circle class="oback" cx="30" cy="30" r="30"/><g clip-path="url(#' + id + ')">' + (p > 0 ? '<g transform="translate(0 ' + y.toFixed(1) + ')"><path class="owave two" d="M-60 3q15-7 30 0t30 0 30 0 30 0 30 0 30 0V80H-60z"/><path class="owave" fill="url(#' + id + 'g)" d="M-60 4q15 7 30 0t30 0 30 0 30 0 30 0 30 0V80H-60z"/></g>' : "") + '</g>' +
     (full || inner ? '<path class="oic" transform="translate(18 18)" d="' + (full ? TI.done : inner) + '"/>' : "") + '</svg>';
   return s;
 }
 function share(list) { return list.length ? list.filter(isDone).length / list.length : 0; }
 function progressAll() { return share(allLevels()); }
 function lessonList(title, list, names, back) {
-  clear(); topbar("", back); app.appendChild(el("h1", null, title));
+  clear(); topbar("", back); tabs("levels"); app.appendChild(el("h1", null, title));
   var top = el("div", "bigorb"); top.appendChild(orb(share(list), trailIcon(title), 112)); app.appendChild(top);
   list.forEach(function (L, i) {
     var b = btn("", "level", function () { introBack = function () { lessonList(title, list, names, back); }; intro(L.id); });
@@ -31,7 +31,7 @@ function lessonList(title, list, names, back) {
 }
 var introBack = null;
 function levelsScreen() {
-  clear(); topbar("", home); app.appendChild(el("h1", null, "Levels"));
+  clear(); topbar("", home); tabs("levels"); app.appendChild(el("h1", null, "Levels")); app.appendChild(weekCurve());
   if ((S.log[today()] || 0) >= 1 && S.chest !== today()) { var ch = btn("", "back chestbtn", chestScreen); ch.setAttribute("aria-label", "Today's chest"); ch.appendChild(icon("star")); app.firstChild.appendChild(ch); }
   var list = CHAPTERS.filter(function (C) { return (C.levels || []).length; }), box = el("div", "trail"), W = Math.min(app.clientWidth - 32, 520), step = 98, n = list.length, nl = nextLevel();
   function X(i) { return 50 + (W * .13) * (1 + Math.sin(i * 1.15 - .6)); }
@@ -42,7 +42,7 @@ function levelsScreen() {
     track += '<path d="' + d + '"/>'; if (p > 0) went += '<path pathLength="100" stroke-dasharray="' + (p * 100).toFixed(1) + ' 200" d="' + d + '"/>';
   }
   box.style.height = Y(n - 1) + 56 + "px";
-  box.innerHTML = '<svg aria-hidden="true" width="' + W + '" height="' + (Y(n - 1) + 56) + '"><defs><linearGradient id="tway" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' + Y(n - 1) + '"><stop offset="0" stop-color="var(--orb)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><g class="ttrack">' + track + '</g><g class="twent">' + went + '</g></svg>';
+  box.innerHTML = '<svg aria-hidden="true" width="' + W + '" height="' + (Y(n - 1) + 56) + '"><g class="ttrack">' + track + '</g><g class="twent">' + went + '</g></svg>';
   list.forEach(function (C, k) {
     var p = share(C.levels), b = btn("", "tnode" + (nl && nl.ch === C ? " here" : ""), function () { chapterScreen(C); });
     b.style.top = Y(k) - 36 + "px"; b.style.left = X(k) - 36 + "px"; b.setAttribute("aria-label", C.title + ", " + Math.round(p * 100) + "% done");
@@ -50,9 +50,22 @@ function levelsScreen() {
   });
   app.appendChild(box);
 }
+/* The last seven days as a curve of thin lines. Today is solid black, with how much you did on top. */
+function weekCurve() {
+  var v = [], d = [], i, box = el("div", "week"), W = 350, H = 74, s = "", N = 78;
+  for (i = 6; i >= 0; i--) { var day = addDays(today(), -i); v.push(S.log[day] || 0); d.push("SMTWTFS".charAt(new Date(day + "T12:00:00").getDay())); }
+  var top = Math.max(3, Math.max.apply(null, v)), step = W / 7;
+  function at(x) { var f = Math.max(0, Math.min(6, x / step - .5)), k = Math.min(5, Math.floor(f)), u = f - k; u = u * u * (3 - 2 * u); return 5 + (H - 5) * (v[k] + (v[k + 1] - v[k]) * u) / top; }
+  for (i = 0; i < N; i++) { var x = (i + .5) * W / N; if (x < W - step + 2) s += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + (34 + H) + '" y2="' + (34 + H - at(x)).toFixed(1) + '"/>'; }
+  var h = at(W), y = 34 + H - h, cx = W - step / 2;
+  s += '<rect x="' + (W - step + 6) + '" y="' + y + '" width="' + (step - 12) + '" height="' + h + '" rx="' + Math.min(6, h / 2) + '"/>';
+  if (v[6]) s += '<rect x="' + (cx - 21) + '" y="' + (y - 32) + '" width="42" height="25" rx="12.500"/><text class="tip" x="' + cx + '" y="' + (y - 15) + '">+' + v[6] + '</text>';
+  for (i = 0; i < 7; i++) s += '<text' + (i === 6 ? ' class="now"' : "") + ' x="' + (i + .5) * step + '" y="' + (34 + H + 20) + '">' + d[i] + '</text>';
+  box.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + (H + 58) + '" role="img" aria-label="Your last seven days. Today: ' + v[6] + '">' + s + '</svg>'; return box;
+}
 function chapterScreen(C) { lessonList(C.title, C.levels, null, levelsScreen); }
 function topicsScreen() {
-  clear(); topbar("", home); app.appendChild(el("h1", null, "Topics"));
+  clear(); topbar("", home); tabs("home"); app.appendChild(el("h1", null, "Topics"));
   var g = el("div", "orbs");
   TOPICS.forEach(function (t) {
     var rows = t[1].filter(function (x) { return LVL[x[1]]; }), lv = rows.map(function (x) { return LVL[x[1]]; });

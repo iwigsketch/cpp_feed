@@ -21,7 +21,7 @@ function longRow(v) {
 /* Series first, so a video that is in both counts as part of its series. */
 function longEvery() { var have = {}, out = []; SERIES.forEach(function (s) { out = out.concat(s.videos); }); return out.concat(LONG).filter(function (v) { if (have[v.v]) return false; have[v.v] = 1; return true; }); }
 function longScreen() {
-  longNow = null; clear(); topbar("", home, "← Home");
+  longNow = null; clear(); topbar("", home, "← Home"); tabs("long");
   app.appendChild(el("h1", null, "Long videos"));
   var mine = longMine(), every = longEvery(), going = every.filter(function (v) { var m = mine[v.v]; return m && m.t > 20 && !m.done; });
   if (going.length) {

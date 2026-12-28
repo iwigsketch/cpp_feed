@@ -6,27 +6,20 @@
 <title>C++ Reading Plan</title>
 <meta name="claude:search" content="A year-long learning game for C++, from the basics (types, operators, loops, functions, files) to reading object-oriented code, built as chapters of short levels with a topic checklist. Each level has a visual explanation, a step-by-step walkthrough of the code, and three questions with hints and encouragement. Earn points and stars, replay missed questions in a quick review. Phone-friendly, light and dark.">
 <style>
-/* Colours: Black #050609, Almond Silk #f5d0c5, Light Bronze #d69f7e, Clay Soil #774936, Rich Mahogany #3c0000. The rest are lighter or darker mixes; green and red are kept for right and wrong. */
+/* Colours: Black #050609 and Almond Silk #f5d0c5 lead, on white and cream. Green and red are kept for right and wrong. Light is the default, Settings has Dark mode. */
 /* Layout idea: one narrow column. Home = year of chapters; a level = idea+visual, walkthrough, then questions. */
 :root {
-  --bg: #f5d0c5; --surface: #fdf3ef; --ink: #050609; --muted: #6a4030; --line: #d3a08d;
-  --accent: #774936; --accent-ink: #fdf3ef; --good: #2f6b34; --good-bg: #e2edd8;
-  --bad: #a8201a; --bad-bg: #f9d9d3; --star: #91502a; --code-bg: #efcdbf;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #fbf6f3; --surface: #ffffff; --ink: #050609; --muted: #6b605c; --line: #e9ded8;
+  --accent: #050609; --accent-ink: #ffffff; --good: #2f6b34; --good-bg: #e4efdc;
+  --bad: #a8201a; --bad-bg: #fbe0dc; --star: #c4703f; --code-bg: #f4ebe6;
+  --font-body: "Urbanist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: var(--font-body);
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #050609; --surface: #1c0f0d; --ink: #f5d0c5; --muted: #c9a090; --line: #4a2e24;
-  --accent: #d69f7e; --accent-ink: #050609; --good: #a3c585; --good-bg: #1d2614;
-  --bad: #ff9080; --bad-bg: #4a0a08; --star: #d69f7e; --code-bg: #2b1814; color-scheme: dark;
-  }
-}
 :root[data-theme="dark"] {
-  --bg: #050609; --surface: #1c0f0d; --ink: #f5d0c5; --muted: #c9a090; --line: #4a2e24;
-  --accent: #d69f7e; --accent-ink: #050609; --good: #a3c585; --good-bg: #1d2614;
-  --bad: #ff9080; --bad-bg: #4a0a08; --star: #d69f7e; --code-bg: #2b1814; color-scheme: dark;
+  --bg: #0b0809; --surface: #1a1314; --ink: #f8ece6; --muted: #bda79e; --line: #33272a;
+  --accent: #f8ece6; --accent-ink: #050609; --good: #a3c585; --good-bg: #202c17;
+  --bad: #ff9a8c; --bad-bg: #4a1613; --star: #e8a27c; --code-bg: #2b2020; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -58,12 +51,6 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .msg { background: var(--good-bg); border-radius: 12px; padding: 12px 14px; }
 
 details.ch { background: var(--surface); border: 0; border-radius: 14px; }
-.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.tile { min-height: clamp(84px, 13.500vh, 150px); padding: 10px; border: 0; border-radius: 24px; background: var(--surface); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
-.tile strong { font-weight: 600; }
-.tile svg, .gear svg { width: 32px; height: 32px; fill: none; stroke: var(--accent); stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
-.gear { width: 48px; height: 48px; margin-right: -8px; border: 0; background: none; display: grid; place-items: center; flex: none; } .gear svg { width: 26px; height: 26px; }
-@media (min-width: 560px) and (max-height: 520px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
 .irow { display: flex; align-items: center; gap: 14px; min-height: 56px; color: var(--ink); text-decoration: none; }
 .irow strong { font-weight: 600; line-height: 1.3; }
 .mrow input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
@@ -182,11 +169,11 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=16">
-<link rel="stylesheet" href="glass.css?v=16">
+<link rel="stylesheet" href="feed.css?v=17">
+<link rel="stylesheet" href="theme.css?v=17">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="C++ feed">
 <link rel="apple-touch-icon" href="icon.png?v=13">
 </head>
@@ -194,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=16"></script>
+<script src="essentials.js?v=17"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -564,7 +551,7 @@ function starsEl(n, anim) {
   for (var i = 0; i < 3; i++) { var x = el("span", (i < n ? "" : "off") + (anim ? " st" : ""), "★"); x.style.setProperty("--d", (0.15 + i * 0.3) + "s"); s.appendChild(x); }
   return s;
 }
-function clear() { app.innerHTML = ""; window.scrollTo(0, 0); }
+function clear() { app.innerHTML = ""; if (typeof tabs === "function") tabs(null); window.scrollTo(0, 0); }
 function visualEl(key) { var d = el("div"); if (key && VIS[key]) d.innerHTML = VIS[key](); return d; }
 function allLevels() { var a = []; CHAPTERS.forEach(function (C) { (C.levels || []).forEach(function (L) { a.push(L); }); }); return a; }
 function isDone(L) { return S.lv[L.id] && S.lv[L.id].done; }
@@ -576,34 +563,51 @@ function menuRow(ic, text, fn, note) {
   var b = btn("", "mrow", fn); if (window.icon) b.appendChild(icon(ic)); b.appendChild(el("strong", null, text));
   if (note) b.appendChild(el("small", null, note)); return b;
 }
-function tile(ic, text, fn) { var b = btn("", "tile", fn); if (window.icon) b.appendChild(icon(ic)); b.appendChild(el("strong", null, text)); return b; }
+/* Bottom bar. clear() hides it, the pages where you look around show it again. */
+var TABS = null;
+function tabs(on) {
+  if (!TABS) {
+    if (!window.icon) return;
+    TABS = document.createElement("nav"); TABS.className = "tabs"; TABS.setAttribute("aria-label", "Main");
+    [["home", "Home", "home", function () { home(); }], ["feed", "Feed", "play", function () { openReels("all"); }], ["long", "Videos", "film", function () { longOpen(); }], ["levels", "Levels", "list", function () { levelsScreen(); }], ["settings", "Settings", "gear", function () { moreScreen(); }]].forEach(function (x) {
+      var b = btn("", "", x[3]); b.dataset.t = x[0]; if (window.icon) b.appendChild(icon(x[2])); b.appendChild(el("span", null, x[1])); TABS.appendChild(b);
+    });
+    document.body.appendChild(TABS);
+  }
+  TABS.hidden = on === null;
+  [].forEach.call(TABS.children, function (b) { if (b.dataset.t === on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+}
+function setTheme() { document.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; }
 function home() {
   if (!S.seen) { S.seen = true; save(); }
-  clear();
-  var top = el("div", "toprow"), gear = btn("", "gear", moreScreen); gear.setAttribute("aria-label", "Settings"); if (window.icon) gear.appendChild(icon("gear"));
-  if (window.sceneEl) app.appendChild(sceneEl(window.progressAll ? progressAll() : 0));
-  top.appendChild(el("h1", null, "C++ Reading Plan")); top.appendChild(gear); app.appendChild(top);
-  app.appendChild(el("div", "sgap"));
-  var g = el("div", "tiles");
-  if (window.openReels) g.appendChild(tile("play", "Lazy feed", function () { openReels("all"); }));
-  if (window.longOpen) g.appendChild(tile("film", "Long videos", longOpen));
-  g.appendChild(tile("list", "Levels", function () { levelsScreen(); }));
-  g.appendChild(tile("cards", "Practice", function () { if (dueIds().length) startReview(); else startFeed(); }));
-  if (window.TOPICS) g.appendChild(tile("check", "Topics", function () { topicsScreen(); }));
-  g.appendChild(tile("ear", "Listen", passiveScreen));
-  g.appendChild(tile("book", "Read", libScreen));
-  g.appendChild(tile("cap", "Course", courseScreen));
-  if (!window.CAN_EMBED) g.appendChild(tile("chat", "Ask Claude", askScreen));
-  app.appendChild(g);
+  clear(); if (!window.icon) return;
+  tabs("home");
+  var dark = S.theme === "dark", top = el("div", "toprow"), th = btn("", "back", function () { S.theme = dark ? "light" : "dark"; save(); setTheme(); home(); }); th.setAttribute("aria-label", dark ? "Light mode" : "Dark mode"); th.appendChild(icon(dark ? "sun" : "moon"));
+  top.appendChild(el("h1", "hello", "C++ Reading Plan")); top.appendChild(th); app.appendChild(top);
+  var all = allLevels(), n = all.filter(isDone).length, deck = el("div", "deck"), c = el("div", "pass"), low = el("div"), num = el("div", "num", String(n)), bar = el("div", "bar"), fill = el("span");
+  c.appendChild(el("span", "rank", rank()[1])); num.appendChild(el("small", null, "/ " + all.length + " levels")); low.appendChild(num); bar.appendChild(fill); low.appendChild(bar); c.appendChild(low); deck.appendChild(c); app.appendChild(deck);
+  setTimeout(function () { fill.style.width = 100 * n / all.length + "%"; }, 60);
+  var sh = el("div", "sheet"), g = el("div", "dials"); sh.appendChild(g); app.appendChild(sh);
+  function dial(ic, text, fn) { var b = btn("", "dial", fn), i = document.createElement("i"); i.appendChild(icon(ic)); b.appendChild(i); b.appendChild(el("strong", null, text)); g.appendChild(b); }
+  dial("play", "Lazy feed", function () { openReels("all"); });
+  dial("film", "Videos", function () { longOpen(); });
+  dial("list", "Levels", function () { levelsScreen(); });
+  dial("cards", "Practice", function () { if (dueIds().length) startReview(); else startFeed(); });
+  dial("check", "Topics", function () { topicsScreen(); });
+  dial("ear", "Listen", passiveScreen);
+  dial("book", "Read", libScreen);
+  if (window.CAN_EMBED) dial("cap", "Course", courseScreen); else dial("chat", "Ask", askScreen);
 }
 function moreScreen() {
-  clear(); topbar("", home, "← Home");
+  clear(); topbar("", home, "← Home"); tabs("settings");
   app.appendChild(el("h1", null, "Settings"));
   var t = el("div", "card menu");
   if (window.progressScreen) t.appendChild(menuRow("out", "Move my progress", progressScreen));
+  t.appendChild(menuRow("moon", "Dark mode", function () { S.theme = S.theme === "dark" ? "light" : "dark"; save(); setTheme(); moreScreen(); }, S.theme === "dark" ? "On" : "Off"));
   t.appendChild(menuRow("star", "Effects", function () { S.fx = !fxOn(); save(); document.body.className = fxOn() ? "fx" : ""; moreScreen(); }, fxOn() ? "On" : "Off"));
+  if (!window.CAN_EMBED) t.appendChild(menuRow("cap", "LinkedIn course", courseScreen));
   var rs = menuRow("bin", "Reset my progress", function () {
-    if (rs.dataset.sure) { S = { xp: 0, lv: {}, missed: [], days: [], seen: true, q: {}, log: {}, fx: fxOn(), feedN: {}, chest: "", tipI: 0 }; save(); home(); }
+    if (rs.dataset.sure) { S = { theme: S.theme, xp: 0, lv: {}, missed: [], days: [], seen: true, q: {}, log: {}, fx: fxOn(), feedN: {}, chest: "", tipI: 0 }; save(); home(); }
     else { rs.dataset.sure = "1"; rs.querySelector("strong").textContent = "Tap again to erase everything"; }
   });
   t.appendChild(rs); app.appendChild(t);
@@ -757,7 +761,7 @@ var RECENT = { asOf: "9 Dec 2026", items: [
   { s: "Software Engineering Daily", t: "Temporal and Durable Execution for AI Agents", d: "26 Nov 2026", u: "https://softwareengineeringdaily.com/podcasts/temporal-and-durable-execution-for-ai-agents/" }
 ] };
 function passiveScreen() {
-  clear(); topbar("");
+  clear(); topbar(""); tabs("home");
   app.appendChild(el("h1", null, "Listen"));
   var rc = el("div", "card"); rc.appendChild(el("div", "label", "Episodes"));
   RECENT.items.forEach(function (it) {
@@ -798,7 +802,7 @@ var COURSE = [
   { s: "9. File handling", m: 10, lv: "e9-0", core: false }
 ];
 function courseScreen() {
-  clear(); topbar("");
+  clear(); topbar(""); tabs("home");
   app.appendChild(el("h1", null, "Course"));
   var c0 = el("div", "card"); c0.appendChild(itemRow({ n: "C++ Foundations", u: COURSE_URL, d: "LinkedIn Learning, paid" })); app.appendChild(c0);
   if (!S.course) S.course = {};
@@ -833,7 +837,7 @@ var LIB = [
   ] }
 ];
 function libScreen() {
-  clear(); topbar("");
+  clear(); topbar(""); tabs("home");
   app.appendChild(el("h1", null, "Read"));
   LIB.forEach(function (grp) {
     var c = el("div", "card");
@@ -1312,15 +1316,15 @@ function reelPlayer(c, r) {
 }
 
 document.body.className = fxOn() ? "fx" : "";
+setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=16"></script>
-<script src="scene.js?v=16"></script>
-<script src="glass.js?v=16"></script>
-<script src="feed.js?v=16"></script>
-<script src="videos.js?v=16"></script>
-<script src="long.js?v=16"></script>
-<script src="progress.js?v=16"></script>
+<script src="trail.js?v=17"></script>
+<script src="glass.js?v=17"></script>
+<script src="feed.js?v=17"></script>
+<script src="videos.js?v=17"></script>
+<script src="long.js?v=17"></script>
+<script src="progress.js?v=17"></script>
 </body>
 </html>
