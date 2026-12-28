@@ -4,6 +4,7 @@ A phone-friendly C++ learning game with a swipe feed of short videos. No build s
 
 - `index.html`: the game, and the text cards of the feed (`REELS`)
 - `feed.css`: how the feed looks (topic colours are at the top)
+- `glass.css`, `glass.js`: the liquid glass look, on top of the other styles. Remove their two lines from `index.html` to switch it off.
 - `feed.js`: how the feed works
 - `essentials.js`: the C++ basics levels and the topic checklist
 - `videos.js`: the real videos and the player. Copy a line in `CLIPS` to add one.

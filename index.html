@@ -11,7 +11,7 @@
 :root {
   --bg: #f5d0c5; --surface: #fdf3ef; --ink: #050609; --muted: #6a4030; --line: #d3a08d;
   --accent: #774936; --accent-ink: #fdf3ef; --good: #2f6b34; --good-bg: #e2edd8;
-  --bad: #a8201a; --bad-bg: #f9d9d3; --star: #91502a; --code-bg: #f8e2da;
+  --bad: #a8201a; --bad-bg: #f9d9d3; --star: #91502a; --code-bg: #efcdbf;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
@@ -173,18 +173,19 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=13">
+<link rel="stylesheet" href="feed.css?v=14">
+<link rel="stylesheet" href="glass.css?v=14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="C++ feed">
-<link rel="apple-touch-icon" href="icon.png?v=13">
+<link rel="apple-touch-icon" href="icon.png?v=14">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=13"></script>
+<script src="essentials.js?v=14"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -1416,9 +1417,10 @@ document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="feed.js?v=13"></script>
-<script src="videos.js?v=13"></script>
-<script src="long.js?v=13"></script>
-<script src="progress.js?v=13"></script>
+<script src="glass.js?v=14"></script>
+<script src="feed.js?v=14"></script>
+<script src="videos.js?v=14"></script>
+<script src="long.js?v=14"></script>
+<script src="progress.js?v=14"></script>
 </body>
 </html>

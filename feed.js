@@ -227,7 +227,7 @@ function openReels(cat) {
   [["home", "Home", closeReels], ["grid", "Topics", topicSheet, cat !== "all" && cat !== "saved"], ["plus", "Add videos", addSheet], ["heart", "Saved", function () { openReels("saved"); }, cat === "saved"]].forEach(function (x) {
     var b = iconBtn(x[0], x[1], "plain", x[2]); if (x[3]) b.setAttribute("aria-current", "true"); nav.appendChild(b);
   });
-  o.appendChild(nav);
+  o.appendChild(nav); if (window.glassLens) glassLens(nav);
 
   function at(card) {
     var all = cards(), k = Array.prototype.indexOf.call(all, card);
