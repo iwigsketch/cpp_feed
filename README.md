@@ -1,0 +1,12 @@
+# cpp_feed
+
+A phone-friendly C++ learning game with a swipe feed of short videos. No build step.
+
+- `index.html`: the game and the feed
+- `essentials.js`: the C++ basics levels and the topic checklist
+- `videos.js`: the real videos in the feed. Copy a line in `CLIPS` to add one.
+
+## Edit from any browser
+1. Open this repo and press `.` (or change `github.com` to `github.dev` in the address).
+2. Edit a file, then open Source Control on the left, write a message and choose Commit & Push.
+3. The site updates about a minute later.
