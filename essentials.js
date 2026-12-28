@@ -287,8 +287,8 @@ ESSENTIALS.push({ key: "e4", title: "Arrays, pointers and strings", blurb: "Many
     ] },
   { t: "The string class", q: "What can text do for itself?", v: "str",
     idea: "<code>std::string</code> is text that <b>manages itself</b>. Join with <code>+</code>, compare with <code>==</code>, and get the length with <code>size()</code>. <code>substr(start, count)</code> copies a part. <code>find</code> gives the position of a match, or <code>std::string::npos</code> if there is none.",
-    code: 'std::string s = "Hello";\ns += " Iris";\nint n = s.size();\nstd::string part = s.substr(0, 4);\nauto pos = s.find("Iris");',
-    trace: [s(0, { s: "Hello" }, "Text with 5 letters."), s(1, { s: "Hello Iris" }, "+= adds to the end."), s(2, { s: "Hello Iris", n: 10 }, "The space counts too: 5 + 1 + 4."), s(3, { s: "Hello Iris", n: 10, part: "Hell" }, "4 letters, starting at index 0."), s(4, { s: "Hello Iris", n: 10, part: "Hell", pos: 6 }, "Iris starts at index 6.")],
+    code: 'std::string s = "Hello";\ns += " Nora";\nint n = s.size();\nstd::string part = s.substr(0, 4);\nauto pos = s.find("Nora");',
+    trace: [s(0, { s: "Hello" }, "Text with 5 letters."), s(1, { s: "Hello Nora" }, "+= adds to the end."), s(2, { s: "Hello Nora", n: 10 }, "The space counts too: 5 + 1 + 4."), s(3, { s: "Hello Nora", n: 10, part: "Hell" }, "4 letters, starting at index 0."), s(4, { s: "Hello Nora", n: 10, part: "Hell", pos: 6 }, "Nora starts at index 6.")],
     qs: [
       q("std::string s = \"code\"; What is s.substr(1, 2)?", ["co", "ode", "od"], 2, "Start at index 1, take 2 letters.", "Index 1 is o. Two letters from there give od."),
       q("How do you check if two std::string values are equal?", ["std::strcmp(a, b) == 1", "a == b", "a.equals(b)"], 1, "The class makes it easy.", "std::string supports ==, which compares the text itself."),
