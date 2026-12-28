@@ -154,47 +154,6 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 .bubble.me { background: var(--code-bg); }
 .bubble.ai { background: var(--surface); border: 1px solid var(--line); }
 .ring { width: 56px; height: 56px; flex: none; }
-/* Lazy day feed */
-.reels { position: fixed; inset: 0; z-index: 40; background: var(--bg); display: flex; flex-direction: column; }
-.rtop { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-.rchips { display: flex; gap: 8px; overflow-x: auto; flex: 1; padding: 2px; scrollbar-width: none; }
-.rchips .chip, .rtop > .chip { white-space: nowrap; flex: none; }
-.chip.on { border-color: var(--accent); background: var(--code-bg); font-weight: 700; }
-.rscroll { flex: 1; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain; }
-.rscroll:focus { outline: none; }
-.rcard { position: relative; min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; justify-content: center; gap: 16px; max-width: 600px; margin: 0 auto; padding: 24px 20px; }
-.rtag { align-self: flex-start; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--accent); border: 2px solid var(--accent); border-radius: 14px; padding: 2px 10px; }
-.rhook { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; margin: 0; text-wrap: balance; }
-.rbody { font-size: 1.1rem; line-height: 1.55; }
-.ract { display: flex; align-items: center; gap: 10px; }
-.rcount { flex: 1; text-align: center; }
-.rend { align-items: stretch; text-align: center; }
-.rend .rtag { display: none; }
-.fx .rcard .rhook { animation: slidein .3s ease-out; }
-.sv .hl { fill: var(--good-bg); }
-.sv .hr { fill: var(--bad-bg); }
-.rvid { display: flex; flex-direction: column; gap: 10px; }
-.rclip { gap: 12px; padding-top: 14px; padding-bottom: 14px; }
-.rclip .rhook { font-size: 1.3rem; }
-.clip { align-self: center; width: 100%; aspect-ratio: 16 / 9; background: #14201d; border-radius: 14px; overflow: hidden; }
-.clip.tall { width: min(100%, max(190px, calc((100vh - 390px) * 9 / 16))); width: min(100%, max(190px, calc((100dvh - 330px) * 9 / 16))); aspect-ratio: 9 / 16; }
-.clip iframe { display: block; width: 100%; height: 100%; border: 0; }
-.clipgo { position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; background: none; text-decoration: none; }
-.clipgo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; }
-.clipbtn { position: relative; background: var(--accent); color: var(--accent-ink); font-weight: 700; border-radius: 26px; padding: 12px 20px; }
-.clipmeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
-.clipmeta a { color: var(--accent); font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
-.clipin { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 12px; min-height: 52px; padding: 8px 12px; }
-.clipin:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.rstage { display: block; width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; text-align: left; cursor: pointer; }
-.rcap { font-size: 1.05rem; line-height: 1.45; min-height: 3em; }
-.rprog { display: flex; gap: 4px; }
-.rprog span { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
-.rprog span.on { background: var(--accent); }
-.rvctl { display: flex; align-items: center; gap: 10px; }
-.yt iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; }
-.rlinks { display: flex; flex-direction: column; gap: 2px; }
-.rlinks a { display: flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 700; font-size: .95rem; line-height: 1.3; }
 .ring circle.prog { transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) {
   .bar > span { transition: none; }
@@ -202,6 +161,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
+<link rel="stylesheet" href="feed.css">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
@@ -1499,18 +1459,6 @@ function ytPlayer(c, l) {
   c._stop = function () { if (before) before(); if (box.querySelector("iframe")) idle(); };
   idle(); return box;
 }
-function reelLinks(c, r) {
-  var ls = LINKS[r.id]; if (!ls || !ls.length) return;
-  var box = el("div", "rlinks");
-  box.appendChild(el("div", "label", "Go deeper"));
-  ls.forEach(function (l) {
-    var a = document.createElement("a"); a.href = l[2]; a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.textContent = (l[0] === "watch" ? "▶ Watch: " : "Read: ") + l[1] + " ↗";
-    box.appendChild(a);
-    var yt = l[0] === "watch" && ytPlayer(c, l); if (yt) box.appendChild(yt);
-  });
-  c.appendChild(box);
-}
 function reelPlayer(c, r) {
   var wrap = el("div", "rvid"), n = r.v.length, i = 0, timer = null, held = false;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1537,142 +1485,11 @@ function reelPlayer(c, r) {
   return wrap;
 }
 
-var reelsObs = null, reelsKey = null;
-function reelInit() {
-  if (!S.reel || typeof S.reel !== "object") S.reel = {};
-  S.reel.saved = S.reel.saved || {}; S.reel.seen = S.reel.seen || {}; S.reel.done = S.reel.done || {};
-  return S.reel;
-}
-function closeReels() {
-  var o = document.getElementById("reels"); if (o && o.parentNode) o.parentNode.removeChild(o);
-  document.body.style.overflow = "";
-  if (reelsKey) { document.removeEventListener("keydown", reelsKey); reelsKey = null; }
-  if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }
-  save(); home();
-}
-function reelPick(cat) {
-  var R = reelInit();
-  var src = window.myClips ? REELS.concat(myClips()) : REELS;
-  var pool = src.filter(function (r) { return cat === "all" ? true : cat === "saved" ? !!R.saved[r.id] : cat === "vid" ? !!r.v : cat === "clip" ? !!r.clip : r.c === cat; });
-  if (cat === "saved") return pool;
-  /* Unseen cards first, then a random mix, so the feed stays fresh. Animated cards get a small head start. */
-  pool.forEach(function (r) { r.j = (R.seen[r.id] || 0) + Math.random() * 0.9 - (r.v || r.clip ? 0.25 : 0) - (r.mine && cat === "clip" ? 1000 : 0); });
-  pool.sort(function (a, b) { return a.j - b.j; });
-  if (cat === "clip") return pool;
-  if (cat !== "all") return pool.slice(0, REEL_BATCH);
-  /* Main feed: a real video, then a card, then a video, and so on. */
-  var clips = pool.filter(function (r) { return r.clip; }), rest = pool.filter(function (r) { return !r.clip; }), mix = [];
-  while (mix.length < REEL_BATCH && (clips.length || rest.length)) mix.push((mix.length % 2 === 0 && clips.length ? clips : rest.length ? rest : clips).shift());
-  return mix;
-}
-function reelNext(card) {
-  var n = card.nextElementSibling; if (!n) return;
-  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  n.scrollIntoView({ behavior: fxOn() && !calm ? "smooth" : "auto", block: "start" });
-}
-function reelCard(r, i, total) {
-  var R = reelInit();
-  var c = el("section", "rcard"); c.dataset.id = r.id;
-  c.appendChild(el("span", "rtag", (r.v || r.clip ? "▶ " : "") + REEL_NAME[r.c]));
-  c.appendChild(el("h2", "rhook", r.h));
-  if (r.clip) {
-    clipBody(c, r);
-  } else if (r.v) {
-    c.appendChild(reelPlayer(c, r));
-  } else if (r.opts) {
-    if (r.code) c.appendChild(el("pre", null, r.code));
-    var box = el("div", "opts"), fb = el("div"), btns = [];
-    r.opts.forEach(function (t, k) {
-      var b = el("button", "opt", t); b.type = "button"; btns.push(b);
-      b.addEventListener("click", function () {
-        btns.forEach(function (x) { x.disabled = true; });
-        var ok = k === r.a;
-        b.className = "opt " + (ok ? "right hit" : "wrong");
-        if (!ok) btns[r.a].className = "opt right";
-        fb.className = "fb " + (ok ? "good" : "bad"); fb.innerHTML = "";
-        fb.appendChild(el("strong", null, ok ? "Yes." : "Not quite."));
-        fb.appendChild(el("p", null, r.why));
-        if (ok && !R.done[r.id]) { R.done[r.id] = 1; S.xp += 1; floatXP(c, "+1"); }
-        logToday(); save();
-      });
-      box.appendChild(b);
-    });
-    c.appendChild(box); c.appendChild(fb);
-  } else {
-    c.appendChild(el("p", "rbody", r.b));
-    if (r.code) c.appendChild(el("pre", null, r.code));
-  }
-  reelLinks(c, r);
-  var act = el("div", "ract");
-  var sv = el("button", "chip", R.saved[r.id] ? "♥ Saved" : "♡ Save"); sv.type = "button";
-  sv.setAttribute("aria-pressed", R.saved[r.id] ? "true" : "false");
-  sv.addEventListener("click", function () {
-    if (R.saved[r.id]) delete R.saved[r.id]; else R.saved[r.id] = 1;
-    sv.textContent = R.saved[r.id] ? "♥ Saved" : "♡ Save"; sv.setAttribute("aria-pressed", R.saved[r.id] ? "true" : "false"); save();
-  });
-  act.appendChild(sv);
-  act.appendChild(el("span", "rcount muted small", (i + 1) + " of " + total));
-  act.appendChild(btn("Next ↓", "chip", function () { reelNext(c); }));
-  c.appendChild(act);
-  if (i === 0) c.appendChild(el("p", "muted small", "Swipe up, scroll, or tap Next. Tap ♡ to keep a card."));
-  return c;
-}
-function openReels(cat) {
-  cat = cat || "all"; reelInit();
-  var o = document.getElementById("reels");
-  if (!o) {
-    o = el("div", "reels"); o.id = "reels"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Lazy day feed");
-    document.body.appendChild(o); document.body.style.overflow = "hidden";
-    reelsKey = function (e) { if (e.key === "Escape") closeReels(); };
-    document.addEventListener("keydown", reelsKey);
-  }
-  if (reelsObs) { reelsObs.disconnect(); reelsObs = null; }
-  o.innerHTML = "";
-  var top = el("div", "rtop");
-  top.appendChild(btn("Close", "chip", closeReels));
-  var chips = el("div", "rchips");
-  REEL_CATS.forEach(function (x) {
-    var b = btn(x[1], "chip" + (x[0] === cat ? " on" : ""), function () { openReels(x[0]); });
-    b.setAttribute("aria-pressed", x[0] === cat ? "true" : "false"); chips.appendChild(b);
-  });
-  top.appendChild(chips); o.appendChild(top);
-  var sc = el("div", "rscroll"); sc.tabIndex = 0; sc.setAttribute("aria-label", "Cards. Scroll or use the arrow keys.");
-  o.appendChild(sc);
-  var list = reelPick(cat), R = reelInit();
-  list.forEach(function (r, i) { sc.appendChild(reelCard(r, i, list.length)); });
-  if (cat === "clip") sc.appendChild(clipAddCard());
-  var end = el("section", "rcard rend");
-  if (!list.length) {
-    end.appendChild(el("h2", "rhook", "Nothing saved yet"));
-    end.appendChild(el("p", "rbody", "Tap ♡ on any card and it will wait for you here."));
-  } else {
-    end.appendChild(el("h2", "rhook", cat === "saved" ? "That is all your saved cards" : "That is the end of this batch"));
-    end.appendChild(el("p", "rbody", "Stopping is the point. Stand up, drink some water, look out of a window. The cards will be here later."));
-    if (cat !== "saved" && cat !== "clip") end.appendChild(btn(REEL_BATCH + " more cards", "btn ghost", function () { openReels(cat); }));
-  }
-  end.appendChild(btn("Close the feed", "btn", closeReels));
-  sc.appendChild(end);
-  if (window.IntersectionObserver) {
-    reelsObs = new IntersectionObserver(function (es) {
-      es.forEach(function (e) {
-        var t = e.target, id = t.dataset.id;
-        if (e.isIntersecting) {
-          if (id && !t.dataset.seen) { t.dataset.seen = "1"; R.seen[id] = (R.seen[id] || 0) + 1; save(); }
-          if (t._play) t._play();
-        } else if (t._stop) t._stop();
-      });
-    }, { root: sc, threshold: 0.5 });
-    Array.prototype.forEach.call(sc.querySelectorAll(".rcard[data-id]"), function (n) { reelsObs.observe(n); });
-  } else {
-    Array.prototype.forEach.call(sc.querySelectorAll(".rcard[data-id]"), function (n) { if (n._play) n._play(); });
-  }
-  sc.focus();
-}
-
 document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
-<!-- Real short videos for the feed, and the box to add your own -->
+<!-- The lazy day feed, then its real short videos -->
+<script src="feed.js"></script>
 <script src="videos.js"></script>
 </body>
 </html>

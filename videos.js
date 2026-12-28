@@ -44,17 +44,16 @@ function myClips() {
   var R = reelInit(); if (!R.mine) R.mine = [];
   return R.mine.map(function (x) { return { id: x.id, c: "mine", h: x.t, u: x.u, clip: true, mine: true }; });
 }
-function clipBody(c, r) {
-  var v = clipParse(r.u); if (!v) return;
-  c.className += " rclip";
+function clipBody(c, main, r, v) {
   var box = el("div", "clip" + (v.tall ? " tall" : ""));
   function poster() {
     box.innerHTML = "";
     var canPlay = CAN_EMBED && v.play, p;
-    if (canPlay) { p = btn("", "clipgo", play); }
+    if (canPlay) { p = btn("", "clipgo", play); p.setAttribute("aria-label", "Play: " + r.h); }
     else { p = document.createElement("a"); p.className = "clipgo"; p.href = v.open; p.target = "_blank"; p.rel = "noopener noreferrer"; }
     if (CAN_EMBED && v.thumb) { var im = document.createElement("img"); im.src = v.thumb; im.alt = ""; im.loading = "lazy"; im.onerror = function () { im.remove(); }; p.appendChild(im); }
-    p.appendChild(el("span", "clipbtn", canPlay ? "▶ Play" : "▶ Watch on " + v.site + " ↗"));
+    p.appendChild(icon("play"));
+    if (!canPlay) p.appendChild(el("span", null, "Opens " + v.site));
     box.appendChild(p);
   }
   function play() {
@@ -64,21 +63,11 @@ function clipBody(c, r) {
     box.innerHTML = ""; box.appendChild(f);
   }
   c._stop = function () { if (box.querySelector("iframe")) poster(); };
-  poster(); c.appendChild(box);
-  var row = el("p", "small clipmeta"), a = document.createElement("a");
-  a.href = v.open; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Open in " + v.site + " ↗";
-  row.appendChild(el("span", "muted", (r.n ? r.n + " · " : "") + v.site)); row.appendChild(a);
-  if (r.mine) row.appendChild(btn("Remove", "link", function () {
-    var R = reelInit(); R.mine = R.mine.filter(function (x) { return x.id !== r.id; }); delete R.saved[r.id]; save(); openReels("clip");
-  }));
-  c.appendChild(row);
+  poster(); main.appendChild(box);
 }
-/* The "add your own" card, last before the end card in the Videos tab. */
-function clipAddCard() {
-  var c = el("section", "rcard");
-  c.appendChild(el("span", "rtag", "Add your own"));
-  c.appendChild(el("h2", "rhook", "Found a good video?"));
-  c.appendChild(el("p", "rbody", "In TikTok, Instagram or YouTube, tap Share, then Copy link. Paste it here and it joins your feed."));
+/* The form behind the + button. */
+function clipAddForm(c) {
+  c.appendChild(el("p", null, "In TikTok, Instagram or YouTube, tap Share, then Copy link. Paste it here and it joins your feed."));
   var link = document.createElement("input"), name = document.createElement("input"), msg = el("p", "small");
   link.type = "url"; link.id = "cliplink"; link.placeholder = "Paste the link"; link.setAttribute("aria-label", "Video link"); link.autocomplete = "off";
   name.type = "text"; name.id = "clipname"; name.maxLength = 80; name.placeholder = "What is it about? (optional)"; name.setAttribute("aria-label", "What the video is about");
@@ -101,5 +90,4 @@ function clipAddCard() {
   }));
   c.appendChild(msg);
   c.appendChild(el("p", "muted small", "Saved on this device only."));
-  return c;
 }
