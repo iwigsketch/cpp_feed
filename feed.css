@@ -1,41 +1,41 @@
 /* Lazy day feed: full-screen cards, actions on the right, caption bottom left, bar at the bottom.
    Each topic has its own background. Change the colours here. */
-.reels { --tint: #dcebe4; }
-.reels[data-c="ai"] { --tint: #eee2ec; }
-.reels[data-c="api"] { --tint: #dee8f3; }
-.reels[data-c="code"] { --tint: #f3e8cf; }
-.reels[data-c="sec"] { --tint: #f6ded6; }
-.reels[data-c="gfx"] { --tint: #d8ecef; }
-.reels[data-c="news"] { --tint: #f0e6dc; }
-.reels[data-c="sci"] { --tint: #e2edd6; }
-.reels[data-c="math"] { --tint: #e0e0f4; }
-.reels[data-c="mine"] { --tint: #e8ecd8; }
+.reels { --tint: #f5d0c5; }
+.reels[data-c="ai"] { --tint: #efc5b3; }
+.reels[data-c="api"] { --tint: #f8ddd3; }
+.reels[data-c="code"] { --tint: #f0cbb5; }
+.reels[data-c="sec"] { --tint: #efc5b3; }
+.reels[data-c="gfx"] { --tint: #f8ddd3; }
+.reels[data-c="news"] { --tint: #f0cbb5; }
+.reels[data-c="sci"] { --tint: #f8ddd3; }
+.reels[data-c="math"] { --tint: #efc5b3; }
+.reels[data-c="mine"] { --tint: #f0cbb5; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .reels { --tint: #12251f; }
-  :root:not([data-theme="light"]) .reels[data-c="ai"] { --tint: #271b27; }
-  :root:not([data-theme="light"]) .reels[data-c="api"] { --tint: #152433; }
-  :root:not([data-theme="light"]) .reels[data-c="code"] { --tint: #2a2211; }
-  :root:not([data-theme="light"]) .reels[data-c="sec"] { --tint: #2e1b17; }
-  :root:not([data-theme="light"]) .reels[data-c="gfx"] { --tint: #10272b; }
-  :root:not([data-theme="light"]) .reels[data-c="news"] { --tint: #2a1f16; }
-  :root:not([data-theme="light"]) .reels[data-c="sci"] { --tint: #1b2714; }
-  :root:not([data-theme="light"]) .reels[data-c="math"] { --tint: #1c1c33; }
-  :root:not([data-theme="light"]) .reels[data-c="mine"] { --tint: #20261a; }
+  :root:not([data-theme="light"]) .reels { --tint: #3c0000; }
+  :root:not([data-theme="light"]) .reels[data-c="ai"] { --tint: #050609; }
+  :root:not([data-theme="light"]) .reels[data-c="api"] { --tint: #2b1711; }
+  :root:not([data-theme="light"]) .reels[data-c="code"] { --tint: #050609; }
+  :root:not([data-theme="light"]) .reels[data-c="sec"] { --tint: #3c0000; }
+  :root:not([data-theme="light"]) .reels[data-c="gfx"] { --tint: #2b1711; }
+  :root:not([data-theme="light"]) .reels[data-c="news"] { --tint: #050609; }
+  :root:not([data-theme="light"]) .reels[data-c="sci"] { --tint: #3c0000; }
+  :root:not([data-theme="light"]) .reels[data-c="math"] { --tint: #2b1711; }
+  :root:not([data-theme="light"]) .reels[data-c="mine"] { --tint: #2b1711; }
 }
-:root[data-theme="dark"] .reels { --tint: #12251f; }
-:root[data-theme="dark"] .reels[data-c="ai"] { --tint: #271b27; }
-:root[data-theme="dark"] .reels[data-c="api"] { --tint: #152433; }
-:root[data-theme="dark"] .reels[data-c="code"] { --tint: #2a2211; }
-:root[data-theme="dark"] .reels[data-c="sec"] { --tint: #2e1b17; }
-:root[data-theme="dark"] .reels[data-c="gfx"] { --tint: #10272b; }
-:root[data-theme="dark"] .reels[data-c="news"] { --tint: #2a1f16; }
-:root[data-theme="dark"] .reels[data-c="sci"] { --tint: #1b2714; }
-:root[data-theme="dark"] .reels[data-c="math"] { --tint: #1c1c33; }
-:root[data-theme="dark"] .reels[data-c="mine"] { --tint: #20261a; }
+:root[data-theme="dark"] .reels { --tint: #3c0000; }
+:root[data-theme="dark"] .reels[data-c="ai"] { --tint: #050609; }
+:root[data-theme="dark"] .reels[data-c="api"] { --tint: #2b1711; }
+:root[data-theme="dark"] .reels[data-c="code"] { --tint: #050609; }
+:root[data-theme="dark"] .reels[data-c="sec"] { --tint: #3c0000; }
+:root[data-theme="dark"] .reels[data-c="gfx"] { --tint: #2b1711; }
+:root[data-theme="dark"] .reels[data-c="news"] { --tint: #050609; }
+:root[data-theme="dark"] .reels[data-c="sci"] { --tint: #3c0000; }
+:root[data-theme="dark"] .reels[data-c="math"] { --tint: #2b1711; }
+:root[data-theme="dark"] .reels[data-c="mine"] { --tint: #2b1711; }
 
 .reels { position: fixed; inset: 0; z-index: 40; background: var(--tint); color: var(--ink); display: flex; flex-direction: column; }
 /* Lights off while a video is on screen */
-:root .reels.reels.film { --tint: #0b1210; --bg: #17211e; --surface: #1e2a26; --ink: #f3f7f5; --muted: #b3c4be; --line: #3a4a45; --accent: #5cc4a8; --accent-ink: #0c1815; }
+:root .reels.reels.film { --tint: #050609; --bg: #2b1814; --surface: #1c0f0d; --ink: #fdf3ef; --muted: #dcbcb0; --line: #4a2e24; --accent: #d69f7e; --accent-ink: #050609; }
 .fx .reels { transition: background-color .35s; }
 .reels button, .reels a { -webkit-tap-highlight-color: transparent; }
 .reels :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
@@ -81,7 +81,7 @@
 /* Videos fill the space that is left, whatever the phone size */
 .rclip .rmain { container-type: size; align-items: center; overflow: hidden; }
 .rclip .rfoot, .rclip .rail { position: relative; z-index: 4; }
-.clip { flex: none; width: 100%; aspect-ratio: 16 / 9; background: #14201d; border-radius: 14px; overflow: hidden; }
+.clip { flex: none; width: 100%; aspect-ratio: 16 / 9; background: #1c0f0d; border-radius: 14px; overflow: hidden; }
 .clip.tall { width: min(100cqw, 56.25cqh); aspect-ratio: 9 / 16; }
 .clip { position: relative; }
 .clip iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
@@ -111,8 +111,8 @@
 .rend .rmain { text-align: center; }
 
 /* Clear view, for the cookie question inside TikTok's or Instagram's player */
-.fck { align-self: flex-start; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(18, 28, 25, .8); color: #fff; font-size: .85rem; font-weight: 600; text-align: left; }
-.fclear { position: absolute; z-index: 15; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); background: #0b1210; color: #f3f7f5; }
+.fck { align-self: flex-start; min-height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: rgba(28, 12, 10, .8); color: #fff; font-size: .85rem; font-weight: 600; text-align: left; }
+.fclear { position: absolute; z-index: 15; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); background: #050609; color: #f3f7f5; }
 .fclear .btn { flex: none; width: auto; min-height: 48px; padding: 0 22px; }
 .reels.clear .fnav, .reels.clear .fbar, .reels.clear .ftop, .reels.clear .rail, .reels.clear .rfoot, .reels.clear .clipback, .reels.clear .rclip::after { display: none; }
 .reels.clear .rscroll { overflow: hidden; }
@@ -121,7 +121,7 @@
 .reels.clear .clip iframe { pointer-events: auto; }
 
 /* Panel that slides up from the bottom */
-.fscrim { position: absolute; inset: 0; z-index: 20; background: rgba(10, 20, 17, .5); display: flex; align-items: flex-end; justify-content: center; }
+.fscrim { position: absolute; inset: 0; z-index: 20; background: rgba(5, 6, 9, .5); display: flex; align-items: flex-end; justify-content: center; }
 .fsheet { width: 100%; max-width: 520px; max-height: 82%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 22px 22px 0 0; padding: 8px 18px calc(22px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
 .fx .fsheet { animation: slidein .22s ease-out; }
 .fhead { display: flex; align-items: center; justify-content: space-between; }
@@ -155,8 +155,8 @@
   .rclip .rfoot { grid-row: 2; padding-bottom: 2px; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
   .rclip .rail svg { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .7)); }
   .rclip .rail span { text-shadow: 0 1px 4px rgba(0, 0, 0, .9); }
-  .film .fnav { background: rgba(18, 28, 25, .74); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-  .film .fnav button:not([aria-current]) { color: #e2ebe7; }
+  .film .fnav { background: rgba(28, 12, 10, .74); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .film .fnav button:not([aria-current]) { color: #f5d0c5; }
   .film .fbar { background: rgba(255, 255, 255, .32); }
 }
 
@@ -202,7 +202,7 @@
 .lpic i { position: absolute; left: 0; bottom: 0; height: 5px; background: var(--accent); }
 .lvid .ltxt { min-width: 0; }
 .lvid strong { font-size: .95rem; line-height: 1.3; overflow-wrap: anywhere; }
-.lplay { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #0b1210; }
+.lplay { aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #050609; }
 .lplay iframe { display: block; width: 100%; height: 100%; border: 0; }
 .ltitle { font-size: 1.35rem; line-height: 1.25; }
 .lout { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); font-weight: 700; }

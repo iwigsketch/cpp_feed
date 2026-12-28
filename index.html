@@ -6,32 +6,33 @@
 <title>C++ Reading Plan</title>
 <meta name="claude:search" content="A year-long learning game for C++, from the basics (types, operators, loops, functions, files) to reading object-oriented code, built as chapters of short levels with a topic checklist. Each level has a visual explanation, a step-by-step walkthrough of the code, and three questions with hints and encouragement. Earn points and stars, replay missed questions in a quick review. Phone-friendly, light and dark.">
 <style>
+/* Colours: Black #050609, Almond Silk #f5d0c5, Light Bronze #d69f7e, Clay Soil #774936, Rich Mahogany #3c0000. The rest are lighter or darker mixes; green and red are kept for right and wrong. */
 /* Layout idea: one narrow column. Home = year of chapters; a level = idea+visual, walkthrough, then questions. */
 :root {
-  --bg: #f4f6f3; --surface: #ffffff; --ink: #1b2522; --muted: #566661; --line: #d6ddd9;
-  --accent: #1c6e5a; --accent-ink: #ffffff; --good: #1d7a3a; --good-bg: #e3f4e8;
-  --bad: #a3321f; --bad-bg: #fbe8e4; --star: #c98a00; --code-bg: #edf1ee;
+  --bg: #f5d0c5; --surface: #fdf3ef; --ink: #050609; --muted: #6a4030; --line: #d3a08d;
+  --accent: #774936; --accent-ink: #fdf3ef; --good: #2f6b34; --good-bg: #e2edd8;
+  --bad: #a8201a; --bad-bg: #f9d9d3; --star: #91502a; --code-bg: #f8e2da;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #111817; --surface: #1a2321; --ink: #e8eeeb; --muted: #9db0a9; --line: #2c3a36;
-    --accent: #5cc4a8; --accent-ink: #0c1815; --good: #6fd68e; --good-bg: #17301f;
-    --bad: #ff9a85; --bad-bg: #3a1f1a; --star: #f0b429; --code-bg: #222d2a; color-scheme: dark;
+    --bg: #050609; --surface: #1c0f0d; --ink: #f5d0c5; --muted: #c9a090; --line: #4a2e24;
+  --accent: #d69f7e; --accent-ink: #050609; --good: #a3c585; --good-bg: #1d2614;
+  --bad: #ff9080; --bad-bg: #4a0a08; --star: #d69f7e; --code-bg: #2b1814; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #111817; --surface: #1a2321; --ink: #e8eeeb; --muted: #9db0a9; --line: #2c3a36;
-  --accent: #5cc4a8; --accent-ink: #0c1815; --good: #6fd68e; --good-bg: #17301f;
-  --bad: #ff9a85; --bad-bg: #3a1f1a; --star: #f0b429; --code-bg: #222d2a; color-scheme: dark;
+  --bg: #050609; --surface: #1c0f0d; --ink: #f5d0c5; --muted: #c9a090; --line: #4a2e24;
+  --accent: #d69f7e; --accent-ink: #050609; --good: #a3c585; --good-bg: #1d2614;
+  --bad: #ff9080; --bad-bg: #4a0a08; --star: #d69f7e; --code-bg: #2b1814; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 1.5; }
 /* On the home screen the page also runs behind the clock and battery: keep that strip dark so they stay readable. */
-body::before { content: ""; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #123c31; }
+body::before { content: ""; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: env(safe-area-inset-top); background: #3c0000; }
 main { max-width: 600px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(56px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; }
 h1 { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.15; margin: 0; text-wrap: balance; }
 h2 { font-size: 1.15rem; margin: 0; line-height: 1.3; text-wrap: balance; }
@@ -57,7 +58,7 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); 
 .msg { background: var(--good-bg); border-radius: 12px; padding: 12px 14px; }
 
 details.ch { background: var(--surface); border: 0; border-radius: 14px; }
-.upnext { padding: 22px 18px 18px; gap: 18px; }
+.upnext { --surface: #3c0000; --ink: #f5d0c5; --muted: #e0b3a0; --accent: #d69f7e; --accent-ink: #3c0000; --line: #774936; --star: #d69f7e; color: var(--ink); padding: 22px 18px 18px; gap: 18px; }
 .upnext h2 { font-family: var(--font-display); font-size: 1.45rem; }
 .menu { padding: 4px 16px; gap: 0; }
 .mrow { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 60px; padding: 0; border: 0; background: none; text-align: left; }
@@ -172,18 +173,18 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=12">
+<link rel="stylesheet" href="feed.css?v=13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="C++ feed">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png?v=13">
 </head>
 <body>
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=12"></script>
+<script src="essentials.js?v=13"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -508,7 +509,7 @@ function fxOn() { return S.fx !== false; }
 function confetti(n) {
   if (!fxOn()) return;
   var box = document.createElement("div"); box.className = "confetti";
-  var cols = ["#f0b429", "#5cc4a8", "#ff8a6b", "#7aa7ff", "#c792ea"];
+  var cols = ["#d69f7e", "#f5d0c5", "#774936", "#a8622f", "#fdf3ef"];
   for (var i = 0; i < n; i++) {
     var p = document.createElement("i");
     p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length];
@@ -798,7 +799,7 @@ function thumbEl(name) {
   var ini = (words.length > 1 ? words[0].charAt(0) + words[1].charAt(0) : name.slice(0, 2)).toUpperCase();
   var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360;
   var d = document.createElement("div"); d.setAttribute("aria-hidden", "true"); d.style.flex = "none"; d.style.lineHeight = "0";
-  d.innerHTML = '<svg viewBox="0 0 56 56" width="56" height="56"><rect width="56" height="56" rx="12" fill="hsl(' + h + ',45%,34%)"/><text x="28" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + esc(ini) + "</text></svg>";
+  d.innerHTML = '<svg viewBox="0 0 56 56" width="56" height="56"><rect width="56" height="56" rx="12" fill="' + ["#774936", "#3c0000", "#91502a"][h % 3] + '"/><text x="28" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">' + esc(ini) + "</text></svg>";
   return d;
 }
 function itemRow(it) {
@@ -1415,9 +1416,9 @@ document.body.className = fxOn() ? "fx" : "";
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="feed.js?v=12"></script>
-<script src="videos.js?v=12"></script>
-<script src="long.js?v=12"></script>
-<script src="progress.js?v=12"></script>
+<script src="feed.js?v=13"></script>
+<script src="videos.js?v=13"></script>
+<script src="long.js?v=13"></script>
+<script src="progress.js?v=13"></script>
 </body>
 </html>
