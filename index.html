@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>C++ Reading Plan</title>
+<title>Slow Tide</title>
 <meta name="claude:search" content="A year-long learning game for C++, from the basics (types, operators, loops, functions, files) to reading object-oriented code, built as chapters of short levels with a topic checklist. Each level has a visual explanation, a step-by-step walkthrough of the code, and three questions with hints and encouragement. Earn points and stars, replay missed questions in a quick review. Phone-friendly, light and dark.">
 <style>
 /* Colours: Black #050609 and Almond Silk #f5d0c5 lead, on white and cream. Green and red are kept for right and wrong. Light is the default, Settings has Dark mode. */
@@ -169,8 +169,8 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=22">
-<link rel="stylesheet" href="theme.css?v=22">
+<link rel="stylesheet" href="feed.css?v=23">
+<link rel="stylesheet" href="theme.css?v=23">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=22"></script>
+<script src="essentials.js?v=23"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -604,7 +604,7 @@ function tabs(on) {
   [].forEach.call(TABS.children, function (b) { if (b.dataset.t === on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 function setTheme() { document.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; }
-/* Flash card: the easiest way in. Three questions: reviews that are due first, then ones you have not seen. */
+/* Flash card: the easiest way in. It never ends: each batch of three is reviews that are due first, then ones you have not seen. */
 function flashQueue() {
   var out = dueIds().slice(0, 3);
   allLevels().forEach(function (L) { L.qs.forEach(function (q) { if (out.length < 3 && !S.q[q.id] && out.indexOf(q.id) < 0) out.push(q.id); }); });
@@ -614,6 +614,14 @@ function flashQueue() {
   return out;
 }
 function startFlash() { play({ kind: "flash", queue: flashQueue() }); }
+/* Adds the next cards once the last one is answered. A missed card is already marked due, so it comes round again. */
+function flashMore(G) {
+  if (G.kind !== "flash") return;
+  if (G.pos % 3 === 2) logToday();
+  if (G.pos + 1 < G.queue.length) return;
+  var last = G.queue[G.pos], next = flashQueue().filter(function (id) { return id !== last; });
+  G.queue.push.apply(G.queue, next);
+}
 function flashCard() {
   var c = el("div", "pass flash");
   c.appendChild(el("span", "rank", "Flash card"));
@@ -626,7 +634,7 @@ function home() {
   clear(); if (!window.icon) return;
   tabs("home");
   var top = el("div", "toprow"), th = btn("", "me", function () { profilesScreen(); }), me = PROFILES.list.filter(function (p) { return p.id === PROFILES.cur; })[0]; th.setAttribute("aria-label", "Profiles"); if (window.faceEl) th.appendChild(faceEl(me, 48));
-  top.appendChild(el("h1", "hello", "C++ Reading Plan")); top.appendChild(th); app.appendChild(top);
+  top.appendChild(el("h1", "hello", "Slow Tide")); top.appendChild(th); app.appendChild(top);
   var all = allLevels(), n = all.filter(isDone).length, seen = Object.keys((S.reel && S.reel.seen) || {}).filter(function (id) { return /^(l-|[yt]\d)/.test(id); }).length;
   function face(name, num, unit, part) {
     var c = el("div", "pass"), low = el("div"); c.appendChild(el("span", "rank", name));
@@ -1007,8 +1015,8 @@ function question(G) {
   var id = G.queue[G.pos], q = ALLQ[id];
   topbar("", home, "← Home");
   var dots = el("div", "dots"); dots.setAttribute("aria-hidden", "true");
-  for (var d = 0; d < G.queue.length; d++) dots.appendChild(el("span", "dot" + (d < G.pos ? " on" : d === G.pos ? " cur" : "")));
-  app.appendChild(dots);
+  for (var d = 0; G.kind !== "flash" && d < G.queue.length; d++) dots.appendChild(el("span", "dot" + (d < G.pos ? " on" : d === G.pos ? " cur" : "")));
+  if (G.kind !== "flash") app.appendChild(dots);
   var c = el("div", "card");
   if (G.retried[id]) c.appendChild(el("div", "label", "Second try"));
   c.appendChild(el("h2", null, q.p));
@@ -1053,7 +1061,7 @@ function answer(G, q, k, order, buttons, fb, hintBtn, card) {
     srs(q.id, false); G.combo = 0; buzz([40, 30, 40]);
     if (firstTry) { G.retried[q.id] = true; if (G.kind === "level") G.queue.push(q.id); }
   }
-  G.hinted = false; save();
+  G.hinted = false; save(); flashMore(G);
   var more = G.pos + 1 < G.queue.length;
   var nx = btn(more ? "Next" : "Finish", "btn", function () { G.pos++; if (G.pos < G.queue.length) question(G); else finish(G); });
   card.appendChild(nx); nx.focus();
@@ -1089,11 +1097,10 @@ function finish(G) {
   if (rk !== G.rankBefore) { big = 3; c.appendChild(el("p", "msg", "New rank: " + rk)); }
   if (nxt && G.kind === "level") c.appendChild(btn("Next level", "btn", function () { introBack = null; intro(nxt.id); }));
   if (G.kind === "level") c.appendChild(btn("Play again", "btn ghost", function () { startLevel(G.lid); }));
-  if (G.kind === "flash") c.appendChild(btn("3 more", "btn", startFlash));
   if (G.kind === "feed") {
     if ((S.feedN[today()] || 0) < 30) c.appendChild(btn("10 more cards", "btn ghost", startFeed));
   }
-  c.appendChild(btn("Home", G.kind === "level" && nxt || G.kind === "feed" || G.kind === "flash" ? "btn ghost" : "btn", home));
+  c.appendChild(btn("Home", G.kind === "level" && nxt || G.kind === "feed" ? "btn ghost" : "btn", home));
   app.appendChild(c);
   if (big) { confetti(big === 3 ? 110 : big === 2 ? 70 : 30); buzz(big === 3 ? [30, 40, 30] : 20); }
 }
@@ -1400,13 +1407,13 @@ setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=22"></script>
-<script src="glass.js?v=22"></script>
-<script src="feed.js?v=22"></script>
-<script src="videos.js?v=22"></script>
-<script src="long.js?v=22"></script>
-<script src="creators.js?v=22"></script>
-<script src="profiles.js?v=22"></script>
-<script src="progress.js?v=22"></script>
+<script src="trail.js?v=23"></script>
+<script src="glass.js?v=23"></script>
+<script src="feed.js?v=23"></script>
+<script src="videos.js?v=23"></script>
+<script src="long.js?v=23"></script>
+<script src="creators.js?v=23"></script>
+<script src="profiles.js?v=23"></script>
+<script src="progress.js?v=23"></script>
 </body>
 </html>
