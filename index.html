@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Slow Tide</title>
+<title>rnd</title>
 <meta name="claude:search" content="A year-long learning game for C++, from the basics (types, operators, loops, functions, files) to reading object-oriented code, built as chapters of short levels with a topic checklist. Each level has a visual explanation, a step-by-step walkthrough of the code, and three questions with hints and encouragement. Earn points and stars, replay missed questions in a quick review. Phone-friendly, light and dark.">
 <style>
 /* Colours: Black #050609 and Almond Silk #f5d0c5 lead, on white and cream. Green and red are kept for right and wrong. Light is the default, Settings has Dark mode. */
@@ -169,8 +169,8 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=23">
-<link rel="stylesheet" href="theme.css?v=23">
+<link rel="stylesheet" href="feed.css?v=24">
+<link rel="stylesheet" href="theme.css?v=24">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=23"></script>
+<script src="essentials.js?v=24"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -634,7 +634,7 @@ function home() {
   clear(); if (!window.icon) return;
   tabs("home");
   var top = el("div", "toprow"), th = btn("", "me", function () { profilesScreen(); }), me = PROFILES.list.filter(function (p) { return p.id === PROFILES.cur; })[0]; th.setAttribute("aria-label", "Profiles"); if (window.faceEl) th.appendChild(faceEl(me, 48));
-  top.appendChild(el("h1", "hello", "Slow Tide")); top.appendChild(th); app.appendChild(top);
+  top.appendChild(el("h1", "hello", "rnd")); top.appendChild(th); app.appendChild(top);
   var all = allLevels(), n = all.filter(isDone).length, seen = Object.keys((S.reel && S.reel.seen) || {}).filter(function (id) { return /^(l-|[yt]\d)/.test(id); }).length;
   function face(name, num, unit, part) {
     var c = el("div", "pass"), low = el("div"); c.appendChild(el("span", "rank", name));
@@ -1407,13 +1407,13 @@ setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=23"></script>
-<script src="glass.js?v=23"></script>
-<script src="feed.js?v=23"></script>
-<script src="videos.js?v=23"></script>
-<script src="long.js?v=23"></script>
-<script src="creators.js?v=23"></script>
-<script src="profiles.js?v=23"></script>
-<script src="progress.js?v=23"></script>
+<script src="trail.js?v=24"></script>
+<script src="glass.js?v=24"></script>
+<script src="feed.js?v=24"></script>
+<script src="videos.js?v=24"></script>
+<script src="long.js?v=24"></script>
+<script src="creators.js?v=24"></script>
+<script src="profiles.js?v=24"></script>
+<script src="progress.js?v=24"></script>
 </body>
 </html>
