@@ -55,7 +55,7 @@ function levelsScreen() {
 /* A stack of cards you can swipe left or right. The front one goes to the back, so it never ends. A tap or the arrow keys work too. */
 function deckEl(cards) {
   var d = el("div", "deck"), busy = false, x0 = null, y0 = 0, dx = 0, drag = false;
-  d.tabIndex = 0; d.setAttribute("role", "group"); d.setAttribute("aria-roledescription", "card stack"); d.setAttribute("aria-label", "Your progress. Swipe for the next card.");
+  d.tabIndex = 0; d.setAttribute("role", "group"); d.setAttribute("aria-roledescription", "card stack"); d.setAttribute("aria-label", "Flash card and your progress. Swipe for the next card.");
   cards.forEach(function (c) { d.appendChild(c); });
   function place() { cards.forEach(function (c, i) { c.classList.remove("p0", "p1", "p2"); c.classList.add("p" + i); c.setAttribute("aria-hidden", i ? "true" : "false"); }); }
   function next(dir) {
@@ -63,6 +63,7 @@ function deckEl(cards) {
     c.style.transition = ""; c.style.transform = "translateX(" + dir * 118 + "%) rotate(" + dir * 7 + "deg)";
     setTimeout(function () { cards.push(cards.shift()); c.style.transform = ""; place(); busy = false; }, fxOn() ? 230 : 0);
   }
+  function tap() { if (cards[0].go) cards[0].go(); else next(-1); }
   d.addEventListener("pointerdown", function (e) { if (busy) return; x0 = e.clientX; y0 = e.clientY; dx = 0; drag = false; });
   d.addEventListener("pointermove", function (e) {
     if (x0 === null) return; dx = e.clientX - x0;
@@ -72,10 +73,12 @@ function deckEl(cards) {
   function end(e) {
     if (x0 === null) return; x0 = null; cards[0].style.transition = "";
     if (drag && Math.abs(dx) > 55 && e.type === "pointerup") next(dx < 0 ? -1 : 1);
-    else { cards[0].style.transform = ""; if (!drag && e.type === "pointerup") next(-1); }
+    else cards[0].style.transform = "";
   }
+  /* Taps act on "click", not "pointerup": otherwise the same finger lift also presses a button on the next screen. */
+  d.addEventListener("click", function () { if (!drag) tap(); });
   d.addEventListener("pointerup", end); d.addEventListener("pointercancel", end);
-  d.addEventListener("keydown", function (e) { if (e.key === "ArrowRight" || e.key === "Enter") next(-1); else if (e.key === "ArrowLeft") next(1); });
+  d.addEventListener("keydown", function (e) { if (e.key === "Enter") tap(); else if (e.key === "ArrowRight") next(-1); else if (e.key === "ArrowLeft") next(1); });
   place(); return d;
 }
 /* The last seven days as a curve of thin lines. Today is solid black, with how much you did on top. */

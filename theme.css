@@ -129,3 +129,10 @@ main > .card:first-child, main > .card:first-child:not(.card + .card) { backgrou
 button.irow { width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; } a.btn { display: grid; place-items: center; text-decoration: none; }
 .addrow { display: flex; gap: 10px; align-items: center; margin-top: 10px; } .addrow .clipin { flex: 1; min-width: 0; min-height: 52px; } .addgo { background: var(--ink); width: 52px; height: 52px; } .addgo svg { stroke: var(--accent-ink); }
 .whoframe { width: 100%; height: 540px; border: 0; border-radius: 28px; background: var(--panel); display: block; } .whoframe.wide { height: auto; aspect-ratio: 16 / 9; }
+
+/* Flash card */
+.deck .p3 { z-index: 0; opacity: 0; transform: translateY(-24px) scale(.88); } .deck .p3 > * { opacity: 0; }
+.deck .flash { gap: 6px; overflow: hidden; }
+.flash .fq { flex: 1; min-height: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; align-content: center; font-size: clamp(16px, 2.6svh, 22px); font-weight: 600; line-height: 1.25; }
+.flash .go { align-self: flex-start; font-size: 14px; opacity: .65; }
+@media (max-height: 640px) { .flash .fq { -webkit-line-clamp: 2; } .flash .go { display: none; } }

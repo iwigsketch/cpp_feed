@@ -169,8 +169,8 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
   .confetti { display: none; }
 }
 </style>
-<link rel="stylesheet" href="feed.css?v=21">
-<link rel="stylesheet" href="theme.css?v=21">
+<link rel="stylesheet" href="feed.css?v=22">
+<link rel="stylesheet" href="theme.css?v=22">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -181,7 +181,7 @@ textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; 
 <main id="app" aria-live="polite"></main>
 
 <!-- C++ essentials: 52 levels and the topic checklist live in their own file -->
-<script src="essentials.js?v=21"></script>
+<script src="essentials.js?v=22"></script>
 <script>
 /* ================= Visuals (inline SVG) ================= */
 function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
@@ -479,6 +479,21 @@ if (window.ESSENTIALS) {
   CHAPTERS.splice.apply(CHAPTERS, [1, 0].concat(ESSENTIALS));
 }
 
+/* Questions that talk about the lesson's code show it too. c = the code, x = the class behind it, b = both.
+   Comments are cut out, because some of them give the answer away. */
+(function () {
+  var SHOW = { "1-1": "x", "7-1": "c", "8-0": "c", "8-1": "c", "e1-4-1": "c", "e5-0-0": "c", "e5-2-1": "c", "e7-0-0": "x", "e7-0-1": "x", "e7-0-2": "b",
+    "e7-2-0": "x", "e7-2-1": "x", "e7-2-2": "x", "e7-6-0": "b", "e8-0-2": "b", "e8-1-2": "b", "e8-6-1": "c", "e9-0-2": "c", "c3-1-1": "c", "c3-2-0": "c",
+    "c13-0-0": "c", "c13-0-1": "c", "c14-1-0": "c", "c14-1-1": "c", "c14-1-2": "c", "c14-2-0": "c", "c14-2-1": "c", "c14-2-2": "c" };
+  Object.keys(ALLQ).forEach(function (id) { if (/\b(above|this code|this level's code)\b/i.test(ALLQ[id].p) && !SHOW[id]) SHOW[id] = "c"; });
+  Object.keys(SHOW).forEach(function (id) {
+    var q = ALLQ[id], L = q && LVL[id.slice(0, id.lastIndexOf("-"))], k = SHOW[id];
+    if (!L || q.code) return;
+    var text = [k !== "c" && L.extra, k !== "x" && L.code].filter(Boolean).join("\n\n");
+    if (text) q.code = text.replace(/[ \t]*\/\/.*$/gm, "").replace(/\n{3,}/g, "\n\n").trim();
+  });
+})();
+
 /* ================= State ================= */
 /* Each profile keeps its own progress, only in this browser. The first one, "main", uses the original key, so old progress stays. */
 var BASE = "cpp-reading-game-v1", KEY = BASE, S, PROFILES;
@@ -589,6 +604,23 @@ function tabs(on) {
   [].forEach.call(TABS.children, function (b) { if (b.dataset.t === on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
 }
 function setTheme() { document.documentElement.dataset.theme = S.theme === "dark" ? "dark" : "light"; }
+/* Flash card: the easiest way in. Three questions: reviews that are due first, then ones you have not seen. */
+function flashQueue() {
+  var out = dueIds().slice(0, 3);
+  allLevels().forEach(function (L) { L.qs.forEach(function (q) { if (out.length < 3 && !S.q[q.id] && out.indexOf(q.id) < 0) out.push(q.id); }); });
+  var rest = Object.keys(ALLQ).filter(function (id) { return out.indexOf(id) < 0; }).sort(function () { return Math.random() - 0.5; });
+  while (out.length < 3 && rest.length) out.push(rest.pop());
+  out.sort(function (a, b) { return (ALLQ[a].code ? 1 : 0) - (ALLQ[b].code ? 1 : 0); });
+  return out;
+}
+function startFlash() { play({ kind: "flash", queue: flashQueue() }); }
+function flashCard() {
+  var c = el("div", "pass flash");
+  c.appendChild(el("span", "rank", "Flash card"));
+  c.appendChild(el("p", "fq", ALLQ[flashQueue()[0]].p));
+  c.appendChild(el("span", "go", "Tap to answer"));
+  c.go = startFlash; return c;
+}
 function home() {
   if (!S.seen) { S.seen = true; save(); }
   clear(); if (!window.icon) return;
@@ -603,7 +635,7 @@ function home() {
     c.appendChild(low); return c;
   }
   var wk = face("This week"); wk.classList.add("wk"); wk.lastChild.appendChild(weekCurve(40));
-  app.appendChild(deckEl([face(rank()[1], n, "/ " + all.length + " levels", n / all.length), wk, face("Lazy feed", seen, seen === 1 ? "video seen" : "videos seen")]));
+  app.appendChild(deckEl([flashCard(), face(rank()[1], n, "/ " + all.length + " levels", n / all.length), wk, face("Lazy feed", seen, seen === 1 ? "video seen" : "videos seen")]));
   var sh = el("div", "sheet"), g; app.appendChild(sh);
   function set(name) { sh.appendChild(el("h2", "gname", name)); g = el("div", "dials"); sh.appendChild(g); }
   function dial(ic, text, fn) { var b = btn("", "dial", fn), i = document.createElement("i"); i.appendChild(icon(ic)); b.appendChild(i); b.appendChild(el("strong", null, text)); g.appendChild(b); }
@@ -1057,10 +1089,11 @@ function finish(G) {
   if (rk !== G.rankBefore) { big = 3; c.appendChild(el("p", "msg", "New rank: " + rk)); }
   if (nxt && G.kind === "level") c.appendChild(btn("Next level", "btn", function () { introBack = null; intro(nxt.id); }));
   if (G.kind === "level") c.appendChild(btn("Play again", "btn ghost", function () { startLevel(G.lid); }));
+  if (G.kind === "flash") c.appendChild(btn("3 more", "btn", startFlash));
   if (G.kind === "feed") {
     if ((S.feedN[today()] || 0) < 30) c.appendChild(btn("10 more cards", "btn ghost", startFeed));
   }
-  c.appendChild(btn("Home", G.kind === "level" && nxt || G.kind === "feed" ? "btn ghost" : "btn", home));
+  c.appendChild(btn("Home", G.kind === "level" && nxt || G.kind === "feed" || G.kind === "flash" ? "btn ghost" : "btn", home));
   app.appendChild(c);
   if (big) { confetti(big === 3 ? 110 : big === 2 ? 70 : 30); buzz(big === 3 ? [30, 40, 30] : 20); }
 }
@@ -1367,13 +1400,13 @@ setTheme();
 home();
 </script>
 <!-- The lazy day feed, then its real short videos -->
-<script src="trail.js?v=21"></script>
-<script src="glass.js?v=21"></script>
-<script src="feed.js?v=21"></script>
-<script src="videos.js?v=21"></script>
-<script src="long.js?v=21"></script>
-<script src="creators.js?v=21"></script>
-<script src="profiles.js?v=21"></script>
-<script src="progress.js?v=21"></script>
+<script src="trail.js?v=22"></script>
+<script src="glass.js?v=22"></script>
+<script src="feed.js?v=22"></script>
+<script src="videos.js?v=22"></script>
+<script src="long.js?v=22"></script>
+<script src="creators.js?v=22"></script>
+<script src="profiles.js?v=22"></script>
+<script src="progress.js?v=22"></script>
 </body>
 </html>
