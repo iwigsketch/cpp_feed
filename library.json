@@ -3,6 +3,7 @@
 "blocked": [],
 "videos": [
 {"v": "u51SwD1pxiM", "t": "The Fastest Routes Into AI Engineering", "c": "py", "by": "Tech With Tim", "h": "TechWithTim", "d": "2027-01-01", "l": "en"},
+{"v": "YZvUjqpTCsE", "t": "The expensive mistakes happen before you write any code", "c": "py", "by": "ArjanCodes", "h": "ArjanCodes", "d": "2027-01-01", "l": "en"},
 {"v": "asvCQSIO1xU", "t": "Hunting Seed Phrases", "c": "sec", "by": "John Hammond", "h": "_JohnHammond", "d": "2026-12-31", "l": "en"},
 {"v": "WD8G3Mxi1p0", "t": "WinPOPBit : Windows 11 sur un Core 2 Duo ou un Athlon 64", "c": "sec", "by": "IT-Connect - Florian", "h": "IT-Connect", "d": "2026-12-31", "l": "fr"},
 {"v": "Veukz4zlDhM", "t": "Build This to Know You're Ready", "c": "py", "by": "Tech With Tim", "h": "TechWithTim", "d": "2026-12-31", "l": "en"},
@@ -623,6 +624,10 @@
 {"v": "-THmeSD7-6c", "t": "Hello World even more modern in C++", "c": "cpp", "by": "Mike Shah", "h": "MikeShah", "d": "", "l": "en"}
 ],
 "long": [
+{"v": "_cF7QPGDMB4", "t": "How to Design a Feature Like a Senior Developer", "c": "py", "by": "ArjanCodes", "h": "ArjanCodes", "d": "2027-01-01", "l": "en"},
+{"v": "FSuAT7qgHxI", "t": "Anthropic Situation got worse", "c": "news", "by": "The PrimeTime", "h": "theprimetimeagen", "d": "2027-01-01", "l": "en"},
+{"v": "EwKDiBbp3rU", "t": "Taking Compiler Warnings Seriously in Sea of Thieves", "c": "cpp", "by": "CppCon", "h": "CppCon", "d": "2027-01-01", "l": "en"},
+{"v": "Cmw40P0PIds", "t": "What’s new in GPT-6.3 Astra in Copilot", "c": "ai", "by": "GitHub", "h": "GitHub", "d": "2027-01-01", "l": "en"},
 {"v": "BathgcFVu6s", "t": "D Game programming with SDL3 - no bindings with import C", "c": "cpp", "by": "Mike Shah", "h": "MikeShah", "d": "2027-01-01", "l": "en"},
 {"v": "wcggb08BiX4", "t": "What Is Claude Doing On Your Computer?", "c": "ai", "by": "Two Minute Papers", "h": "TwoMinutePapers", "d": "2026-12-31", "l": "en"},
 {"v": "oyUTSZy9RPo", "t": "WTF is Anthropic doing", "c": "news", "by": "The PrimeTime", "h": "theprimetimeagen", "d": "2026-12-31", "l": "en"},
